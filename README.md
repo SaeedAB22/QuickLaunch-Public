@@ -2,16 +2,16 @@
 
 [العربية](README.ar.md) · **English**
 
-A fast Android app launcher with an inline calculator and currency converter. This is an **independent modified distribution** maintained by [SaeedAB22](https://github.com/SaeedAB22), based on [QuickLaunch by AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). It is not an official upstream release and is not endorsed by the upstream author.
+A fast Android app launcher with an inline calculator, currency converter, and offline Smart Tools. This is an **independent modified distribution** maintained by [SaeedAB22](https://github.com/SaeedAB22), based on [QuickLaunch by AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). It is not an official upstream release and is not endorsed by the upstream author.
 
-**[Download QuickLaunch.apk — 1.0.2 Stable](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.0.2/QuickLaunch.apk)** · [Releases and complete source](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
+**[Download QuickLaunch.apk — 1.1.0 Stable](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.1.0/QuickLaunch.apk)** · [Releases and complete source](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
 
 | Detail | Value |
 | --- | --- |
-| Version | 1.0.2 Stable · versionCode 10 |
+| Version | 1.1.0 Stable · versionCode 11 |
 | Android | 8.0+ (API 26); target API 36 |
 | Package | `com.saeed.quicklaunch` |
-| APK size | 158,226 bytes |
+| APK size | 174,778 bytes |
 | License | GPL-3.0; see [LICENSE](LICENSE) |
 
 ## Features
@@ -19,6 +19,7 @@ A fast Android app launcher with an inline calculator and currency converter. Th
 - Search installed launcher apps, pin favorites, and launch with a tap or keyboard.
 - Calculate expressions in search; tap the result to copy it.
 - Convert currencies with Arabic/English queries, a searchable target picker, and remembered recent choices. Saved reference rates work offline after the first successful download.
+- Convert physical and oilfield units, choose compatible targets, and calculate durations, overnight elapsed time and Gregorian dates offline.
 - Phone, tablet, foldable, and DeX layouts; background blur on Android 12+.
 - Optional overlay and usage access. No Accessibility service, analytics SDK, advertisements, or account requirement.
 
@@ -37,7 +38,7 @@ Search, calculations, pins, and preferences remain local. General exchange rates
 APK SHA-256:
 
 ```text
-5454ea78b12b7939a7fa02478ea4ab41823e50258d855d844ecb03b9a717b943
+eaf1cacc9860614d551d74c15c9f5f0ddae5368acbb16a6b0a0dbd148b179843
 ```
 
 Signing certificate SHA-256:

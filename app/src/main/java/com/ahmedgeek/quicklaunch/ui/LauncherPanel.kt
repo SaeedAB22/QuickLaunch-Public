@@ -33,7 +33,8 @@ import com.ahmedgeek.quicklaunch.launch.LaunchResult
 import com.ahmedgeek.quicklaunch.search.Ranker
 import com.ahmedgeek.quicklaunch.search.TextNormalizer
 import com.ahmedgeek.quicklaunch.smart.SmartResult
-import com.ahmedgeek.quicklaunch.smart.CurrencyPicker
+import com.ahmedgeek.quicklaunch.smart.TargetPicker
+import com.ahmedgeek.quicklaunch.smart.Units
 
 /**
  * The search UI, independent of how it is hosted. [LaunchActivity] hosts it in an activity window
@@ -96,7 +97,7 @@ class LauncherPanel(
     private var query = ""
     private var smart: SmartResult? = null
     private var selectedTarget: String? = null
-    private var currencyPicker: CurrencyPicker? = null
+    private var targetPicker: TargetPicker? = null
     private val onRatesChanged: () -> Unit = {
         if (active && input.text.isNotEmpty()) {
             val previous = smart
@@ -124,7 +125,7 @@ class LauncherPanel(
         resultsView.onRowClick = { entry -> launch(entry) }
         resultsView.onLinkClick = { url -> openLink(url) }
         resultsView.onSmartClick = ::copyResult
-        resultsView.onTargetClick = ::showCurrencyPicker
+        resultsView.onTargetClick = ::showTargetPicker
         resultsView.onRowLongPress = { entry, row -> if (!launched && !dragging) rowMenu.show(entry, row) }
         resultsView.onRowDrag = { entry, row -> startDrag(entry, row) }
         rowMenu.canAddToHome = { entry -> app.homeShortcuts.canAdd(entry) }
@@ -283,7 +284,7 @@ class LauncherPanel(
 
     fun onHidden() {
         active = false
-        closeCurrencyPicker(restoreFocus = false)
+        closeTargetPicker(restoreFocus = false)
         app.rates.unlisten(onRatesChanged)
         rowMenu.hide()
         dragging = false
@@ -371,7 +372,7 @@ class LauncherPanel(
             val imeVisible = ime.bottom > 0
             if (active && !dragging && imeWasVisible && !imeVisible) {
                 imeWasVisible = false
-                if (currencyPicker != null) closeCurrencyPicker() else host.dismiss()
+                if (targetPicker != null) closeTargetPicker() else host.dismiss()
                 return@setOnApplyWindowInsetsListener insets
             }
             imeWasVisible = imeVisible
@@ -405,7 +406,7 @@ class LauncherPanel(
             // The Pinned header and hairline scroll with the rows, so they are part of the viewport.
             val inList = if (pinnedCount() > 0) headerHeight + separatorHeight else 0
             resultsScroll.maxHeight = maxOf(rowHeight, available + inList)
-            currencyPicker?.let { picker ->
+            targetPicker?.let { picker ->
                 val height = maxOf(rowHeight * 2, minOf(rowHeight * 5, resultsScroll.maxHeight))
                 if (picker.layoutParams.height != height) {
                     picker.layoutParams = picker.layoutParams.apply { this.height = height }
@@ -435,25 +436,42 @@ class LauncherPanel(
     }
 
     private fun updateSmart(raw: String) {
-        smart = SmartResult.resolve(raw, windowRoot.context, app.rates, selectedTarget)
+        smart = SmartResult.resolve(raw, windowRoot.context, app.rates, selectedTarget) { dimension ->
+            unitRecents(dimension).firstOrNull()
+        }
     }
 
-    private fun showCurrencyPicker(current: String) {
-        if (currencyPicker != null) return
+    private fun unitRecents(dimension: Units.Dimension): List<String> =
+        prefs.getString("units_${dimension.name}", "").orEmpty().split(',')
+            .filter { Units.id(it)?.dimension == dimension }
+
+    private fun showTargetPicker(current: String) {
+        if (targetPicker != null) return
         val rates = app.rates
-        val picker = CurrencyPicker(
-            windowRoot.context, rates.codes, rates.recentCurrencies, current,
-            select = { code ->
-                rates.selectCurrency(code)
-                selectedTarget = code
-                updateSmart(input.text.toString())
-                closeCurrencyPicker()
-                bindResults()
-                updateEmpty()
-            },
-            close = { closeCurrencyPicker() },
-        )
-        currencyPicker = picker
+        val dimension = smart?.unitDimension
+        val compatible = dimension?.let(Units::compatible)?.associateBy { it.code }
+        val select: (String) -> Unit = { code ->
+            if (dimension == null) rates.selectCurrency(code)
+            else {
+                val recent = (listOf(code) + unitRecents(dimension)).distinct().take(8)
+                prefs.edit().putString("units_${dimension.name}", recent.joinToString(",")).apply()
+            }
+            selectedTarget = code
+            updateSmart(input.text.toString())
+            closeTargetPicker()
+            bindResults()
+            updateEmpty()
+        }
+        val picker = if (dimension == null || compatible == null) {
+            TargetPicker(windowRoot.context, rates.codes, rates.recentCurrencies, current, select, { closeTargetPicker() })
+        } else {
+            TargetPicker(windowRoot.context, compatible.keys, unitRecents(dimension), current, select,
+                { closeTargetPicker() },
+                { code, locale -> compatible.getValue(code).let { if (locale.language == "ar") it.arabic else it.english } },
+                { code -> compatible.getValue(code).terms + code }, R.string.smart_unit_picker,
+            )
+        }
+        targetPicker = picker
         val parent = resultsScroll.parent as ViewGroup
         val rowHeight = res.getDimensionPixelSize(R.dimen.row_height)
         parent.addView(picker, parent.indexOfChild(resultsScroll),
@@ -461,13 +479,13 @@ class LauncherPanel(
         resultsScroll.visibility = View.GONE
         picker.search.requestFocus()
         if (!imeWasVisible && !KeyboardUtil.hasHardwareKeyboard(res.configuration)) {
-            picker.search.post { if (currencyPicker === picker) KeyboardUtil.showIme(picker.search) }
+            picker.search.post { if (targetPicker === picker) KeyboardUtil.showIme(picker.search) }
         }
     }
 
-    private fun closeCurrencyPicker(restoreFocus: Boolean = true) {
-        val picker = currencyPicker ?: return
-        currencyPicker = null
+    private fun closeTargetPicker(restoreFocus: Boolean = true) {
+        val picker = targetPicker ?: return
+        targetPicker = null
         resultsScroll.visibility = View.VISIBLE
         if (restoreFocus) input.requestFocus()
         (picker.parent as ViewGroup).removeView(picker)
@@ -548,9 +566,9 @@ class LauncherPanel(
     /** Returns true when the key was consumed. Call from the host's dispatchKeyEvent before super. */
     fun handleKey(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
-        currencyPicker?.let { picker ->
+        targetPicker?.let { picker ->
             return when (event.keyCode) {
-                KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK -> { if (down) closeCurrencyPicker(); true }
+                KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK -> { if (down) closeTargetPicker(); true }
                 KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                     if (down && event.repeatCount == 0) picker.selectFirst()
                     true

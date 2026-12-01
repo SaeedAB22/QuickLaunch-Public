@@ -20,6 +20,6 @@ diff -u <(printf '%s\n' \
   com.saeed.quicklaunch.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) \
   <(sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" "$temp/permissions" | LC_ALL=C sort)
 "$aapt" dump badging "$apk" > "$temp/badging"
-grep -F "package: name='com.saeed.quicklaunch' versionCode='10' versionName='1.0.2'" "$temp/badging"
+grep -F "package: name='com.saeed.quicklaunch' versionCode='11' versionName='1.1.0'" "$temp/badging"
 grep -Fx "sdkVersion:'26'" "$temp/badging"
 grep -Fx "targetSdkVersion:'36'" "$temp/badging"

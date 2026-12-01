@@ -6,7 +6,7 @@ Download `QuickLaunch.apk` from [this distribution's releases](https://github.co
 
 | Existing installation | Expected result |
 | --- | --- |
-| `com.saeed.quicklaunch`, same permanent certificate | Install over it and retain data; this 1.0.2 (10) APK is unchanged. |
+| `com.saeed.quicklaunch`, same permanent certificate | Install over it and retain data; this 1.1.0 (11) APK is unchanged. |
 | Same package, different certificate | Android rejects the update. Obtain the matching-signer build; do not uninstall to bypass this if you need its data. |
 | `com.saeed.quicklaunch.debug` | Separate debug package; stable installs alongside it. |
 | Upstream `com.ahmedgeek.quicklaunch` | Separate package; data is not migrated automatically. |

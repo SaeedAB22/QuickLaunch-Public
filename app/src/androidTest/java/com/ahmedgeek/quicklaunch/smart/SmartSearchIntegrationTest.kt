@@ -78,6 +78,41 @@ class SmartSearchIntegrationTest {
         }
     }
 
+    @Test fun unitPickerFiltersByDimensionAndPersistsSelection() {
+        val prefs = app.getSharedPreferences("ql", Context.MODE_PRIVATE)
+        instrumentation.runOnMainSync { prefs.edit().remove("units_LENGTH").apply() }
+        ActivityScenario.launch(LaunchActivity::class.java).use { scenario ->
+            waitForWindowFocus(scenario)
+            scenario.onActivity { activity ->
+                val input = activity.findViewById<EditText>(R.id.input)
+                val target = activity.findViewById<TextView>(R.id.currency_target)
+                val result = activity.findViewById<TextView>(R.id.label)
+                input.setText("10 ft")
+                assertEquals("3.048", result.text.toString())
+                assertTrue(target.performClick())
+                val search = activity.findViewById<EditText>(R.id.currency_picker_search)
+                val list = activity.findViewById<ListView>(R.id.currency_picker_list)
+                search.setText("psi")
+                assertEquals(0, list.count)
+                search.setText("بوصة")
+                assertEquals(1, list.count)
+                search.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+                assertTrue(target.text.toString().contains("in"))
+                assertEquals("120", result.text.toString())
+                assertTrue((result.parent.parent as View).performClick())
+                val clipboard = activity.getSystemService(ClipboardManager::class.java)
+                assertEquals("120 in", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+                assertEquals("in", prefs.getString("units_LENGTH", null))
+                input.setText("2 ft to m")
+                assertEquals("0.6096", result.text.toString())
+                input.setText("2 ft")
+                assertEquals("24", result.text.toString())
+                input.setText("today")
+                assertTrue(result.text.toString().matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")))
+            }
+        }
+    }
+
     @Test fun legacyTargetSurvivesAndPeriodicJobRemainsUnique() {
         instrumentation.runOnMainSync {
             val prefs = app.getSharedPreferences("smart_search", Context.MODE_PRIVATE)

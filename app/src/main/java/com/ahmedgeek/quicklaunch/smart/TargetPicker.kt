@@ -15,28 +15,31 @@ import com.ahmedgeek.quicklaunch.R
 import java.text.Collator
 import java.util.Locale
 
-internal class CurrencyPicker(
+internal class TargetPicker(
     context: Context,
     codes: Set<String>,
     recents: List<String>,
     selected: String,
     private val select: (String) -> Unit,
     close: () -> Unit,
+    labelFor: (String, Locale) -> String = CurrencyQueries::localizedName,
+    termsFor: (String) -> List<String> = CurrencyQueries::searchTerms,
+    hint: Int = R.string.smart_picker_search,
 ) : LinearLayout(context) {
-    private data class CurrencyOption(val code: String, val label: String, val matches: List<String>)
+    private data class Option(val code: String, val label: String, val matches: List<String>)
 
     private val locale = resources.configuration.locales[0]
     private val collator = Collator.getInstance(locale)
     private val options = (recents.filter { it in codes } + selected + codes.sortedWith { a, b ->
-        collator.compare(CurrencyQueries.localizedName(a, locale), CurrencyQueries.localizedName(b, locale))
+        collator.compare(labelFor(a, locale), labelFor(b, locale))
     }).distinct().map { code ->
-        val label = CurrencyQueries.localizedName(code, locale)
-        CurrencyOption(code, "$code · $label", (CurrencyQueries.searchTerms(code) + label).map(CurrencyQueries::searchKey))
+        val label = labelFor(code, locale)
+        Option(code, "$code · $label", (termsFor(code) + label).map(CurrencyQueries::searchKey))
     }
     val search = EditText(context).apply {
         id = R.id.currency_picker_search
         setSingleLine()
-        setHint(R.string.smart_picker_search)
+        setHint(hint)
         imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         setTextColor(context.getColor(R.color.text_primary))

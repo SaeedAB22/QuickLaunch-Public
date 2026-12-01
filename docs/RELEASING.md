@@ -3,7 +3,7 @@
 ## English
 
 1. Keep development and signing in the private development repository/cloud environment. Retain the existing permanent signing identity and an encrypted owner-controlled backup. Do not put keys, passwords, tokens, or recovery data in the public repository. This public workflow uses only GitHub's short-lived repository token and never signs APKs.
-2. For a new update, increase versionCode above 10, keep `com.saeed.quicklaunch`, and sign with the pinned permanent certificate. Pass unit/lint/emulator checks and test the signed update on a physical device with data retained.
+2. For a new update, increase versionCode above 11, keep `com.saeed.quicklaunch`, and sign with the pinned permanent certificate. Pass unit/lint/emulator checks and test the signed update on a physical device with data retained.
 3. Export the reviewed corresponding source as a clean commit over this public repository. Exclude private history, notes, logs and signing files. Preserve attribution/license. Update release notes, `release/release.json` (version, code, exact APK hash/size), `release/source-files.sha256`, and dependency sources/checksums after review. Keep `release/signing-certificate.sha256` unchanged. Review changed permissions and update audit policy only for intentional changes.
 4. Scan complete history and the clean source, inspect the signed APK, and check dependency advisories. Public CI runs secret scanning, unit tests, lint, debug/release builds and input/permission checks. Development APKs are never uploaded as public releases.
 5. Stage the already permanently signed APK as `distribution/QuickLaunch.apk` in the reviewed public source commit. It is public candidate data, so inspect it before committing. Keep bilingual release notes in CHANGELOG.md. No private keys or signing configuration accompany the APK.
@@ -15,7 +15,7 @@ If validation fails, the draft remains unpublished (unless failure occurs in the
 ## العربية
 
 1. أبقِ التطوير والتوقيع في البيئة الخاصة، مع المفتاح الدائم ونسخة احتياطية مشفّرة يسيطر عليها المالك. لا تنقل الأسرار إلى المستودع العام. آلية النشر العامة لا توقّع الملفات؛ تستخدم رمز GitHub المؤقت للمستودع فقط.
-2. في التحديث المقبل زد versionCode فوق 10، وحافظ على الحزمة وشهادة التوقيع. اختبر البناء والمحاكي والتحديث الفعلي مع بقاء البيانات.
+2. في التحديث المقبل زد versionCode فوق 11، وحافظ على الحزمة وشهادة التوقيع. اختبر البناء والمحاكي والتحديث الفعلي مع بقاء البيانات.
 3. انشر لقطة مصدر مدققة دون التاريخ والملاحظات والسجلات الخاصة. حدّث ملاحظات الإصدار وبيانات release.json وبصمات مدخلات البناء ومصادر المكتبات، وأبقِ بصمة الشهادة ثابتة. أي تغيير صلاحيات يحتاج مراجعة مقصودة.
 4. شغّل فحص الأسرار والاعتماديات. CI العام يفحص التاريخ والاختبارات وLint والبناء والصلاحيات ومدخلات المصدر، ولا يوزّع APK التطوير.
 5. أضف APK الموقّع مسبقًا إلى `distribution/QuickLaunch.apk` في commit المصدر العام المدقق. الملف يصبح مرشحًا عامًا؛ افحصه قبل إضافته. ضع ملاحظات الإصدار باللغتين في CHANGELOG.md دون مفاتيح أو إعدادات توقيع سرية.

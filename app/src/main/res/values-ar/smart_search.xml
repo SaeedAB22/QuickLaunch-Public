@@ -11,4 +11,11 @@
     <string name="smart_select_target">العملة المستهدفة، %1$s</string>
     <string name="smart_source_stale">%1$s · أسعار قديمة</string>
     <string name="smart_target_chip">%1$s ▾</string>
+    <string name="smart_unit_picker">ابحث عن وحدة</string>
+    <string name="smart_select_unit">الوحدة المستهدفة، %1$s</string>
+    <string name="smart_duration">مدة</string>
+    <string name="smart_overnight">المدة · إلى اليوم التالي</string>
+    <string name="smart_calendar">التقويم</string>
+    <string name="smart_elapsed">%1$d س %2$d د</string>
+    <plurals name="smart_days"><item quantity="one">%1$d يوم</item><item quantity="other">%1$d أيام</item><item quantity="zero">%1$d يوم</item><item quantity="two">%1$d يومان</item><item quantity="few">%1$d أيام</item><item quantity="many">%1$d يومًا</item></plurals>
 </resources>

@@ -11,4 +11,11 @@
     <string name="smart_select_target">Target currency, %1$s</string>
     <string name="smart_source_stale">%1$s · Stale rates</string>
     <string name="smart_target_chip">%1$s ▾</string>
+    <string name="smart_unit_picker">Find a unit</string>
+    <string name="smart_select_unit">Target unit, %1$s</string>
+    <string name="smart_duration">Duration</string>
+    <string name="smart_overnight">Elapsed time · overnight</string>
+    <string name="smart_calendar">Calendar</string>
+    <string name="smart_elapsed">%1$d h %2$d min</string>
+    <plurals name="smart_days"><item quantity="one">%1$d day</item><item quantity="other">%1$d days</item></plurals>
 </resources>

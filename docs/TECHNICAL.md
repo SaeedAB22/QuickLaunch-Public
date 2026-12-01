@@ -140,3 +140,21 @@ launch/AppLauncher    LauncherApps.startMainActivity, handles work profiles
 ## License
 
 GPL-3.0. See [LICENSE](../LICENSE).
+
+## Smart Tools 1.1
+
+All unit, duration, and calendar calculations run locally. `Units.kt` is the complete coefficient and alias table. Measurements convert through one canonical base per dimension, using decimal arithmetic with 34 significant digits internally and half-even rounding to 12 significant digits for display. Copying a measurement includes its displayed target unit. The unit picker shares the currency picker's view and keyboard behavior and stores up to eight targets per dimension in separate preference keys.
+
+| Dimension | Canonical basis and reference |
+| --- | --- |
+| Length and area | Meter and square meter. Inch = 0.0254 m, international foot = 0.3048 m, mile = 1609.344 m, nautical mile = 1852 m. Square factors use the corresponding squared lengths. |
+| Volume and flow | Liter and liter per minute. US liquid gallon = 3.785411784 L, Imperial gallon = 4.54609 L, oil barrel = exactly 42 US gallons. GPM means US gallons per minute and BPM means oil barrels per minute. |
+| Mass and density | Kilogram and kg/m³. Avoirdupois pound = 0.45359237 kg. PPG is pound-mass per US liquid gallon. |
+| Temperature | Kelvin. Celsius adds 273.15. Fahrenheit adds 459.67 and scales by 5/9. Inputs below absolute zero are rejected before calculation. |
+| Speed and pressure | Meter per second and pascal. PSI uses standard pound-force and the international inch. Standard atmosphere = 101325 Pa and Torr = 1/760 atmosphere. Gauge and absolute pressure require explicit engineering context and are not mixed. |
+| Energy, power, force, torque | Joule, watt, newton, and N·m as separate dimensions. Thermochemical calorie = 4.184 J. International Table BTU = 1055.05585262 J. Standard pound-force = 4.4482216152605 N. Mechanical horsepower = 550 ft·lbf/s. Torque never converts to energy. |
+| Standard gas volume | Standard cubic feet. MCF = 1,000 SCF and MMSCF = 1,000,000 SCF in this oilfield convention. Scale conversions assume identical standard conditions. Actual volume conversion requires reference conditions and is outside scope. |
+| Digital storage | Bytes. KB through TB use powers of 1000, while KiB through TiB use powers of 1024. Capital B denotes bytes. |
+| Duration | Seconds. Day and week duration conversions mean 24 hours and seven such days. A bare clock interval is wall-clock arithmetic with a next-day interpretation when the end is earlier. A dated civil-day difference uses local calendar dates across DST without treating each day as 24 elapsed hours. |
+
+Calendar calculations use the device time zone and the ISO Gregorian calendar. Shift and difference examples use ISO dates and localized display labels. Ambiguous numeric dates, months and years as fixed durations, and Hijri dates are outside the supported grammar. Explicit unit destinations take precedence over saved defaults. An inline pick updates the open query and stores the choice for subsequent queries.

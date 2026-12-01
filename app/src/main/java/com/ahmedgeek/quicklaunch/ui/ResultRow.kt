@@ -136,14 +136,14 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
         view.minimumHeight = normalHeight
         view.isClickable = result.copy != null
         setGlyphMode(true)
-        icon.setImageResource(if (result.targetCode != null) R.drawable.ic_smart_currency else R.drawable.ic_smart_calculator)
+        icon.setImageResource(result.icon)
         icon.alpha = 1f
         label.text = result.label
         label.textSize = if (result.targetCode != null && result.copy != null) 21f else 16f
         target.visibility = if (result.targetCode == null) View.GONE else View.VISIBLE
         result.targetCode?.let { code ->
             target.text = view.resources.getString(R.string.smart_target_chip, code)
-            target.contentDescription = view.resources.getString(R.string.smart_select_target, code)
+            target.contentDescription = view.resources.getString(if (result.unitDimension == null) R.string.smart_select_target else R.string.smart_select_unit, code)
         }
         label.textDirection = if (result.copy != null) View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_LOCALE
         label.alpha = 1f
@@ -151,7 +151,7 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
         badge.visibility = View.GONE
         smartDetails.text = result.details
         smartDetails.visibility = View.VISIBLE
-        attribution.visibility = if (result.targetCode != null) View.VISIBLE else View.GONE
+        attribution.visibility = if (result.targetCode != null && result.unitDimension == null) View.VISIBLE else View.GONE
         pin.visibility = View.GONE
         enter.visibility = if (selected && result.copy != null) View.VISIBLE else View.INVISIBLE
         view.visibility = View.VISIBLE

@@ -1,3 +1,9 @@
+# Release security audit
+
+## QuickLaunch 1.1.0 Stable
+
+The accepted APK is 174,778 bytes, version code 11, and uses the existing permanent signing certificate. The release audit compared 105 build inputs with the accepted build source, verified the APK bytes and certificate, scanned public Git history and the staged source for secrets, and queried OSV for all 25 unchanged runtime coordinates. The scan and the advisory query returned no findings. The permissions are unchanged from 1.0.2. All 20 lint warnings were reviewed and classified as non-blocking.
+
 # Release security audit / تدقيق أمان الإصدار
 
 Date: **2026-12-01** · QuickLaunch **1.0.2 (10)** · `com.saeed.quicklaunch`.

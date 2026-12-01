@@ -41,3 +41,7 @@ Publication retains the existing signed APK and all runtime/build inputs unchang
 - `app/src/test/java/com/ahmedgeek/quicklaunch/smart/CalculatorTest.kt`
 - `app/src/test/java/com/ahmedgeek/quicklaunch/smart/CurrencyQueriesTest.kt`
 - `app/src/test/java/com/ahmedgeek/quicklaunch/smart/RateBookTest.kt`
+
+## 2026-12-01 — QuickLaunch 1.1.0
+
+Added offline unit conversions, a bilingual target picker, elapsed-time and duration calculations, and Gregorian calendar queries. The permission set and permanent signing certificate are unchanged.

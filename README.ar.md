@@ -4,14 +4,14 @@
 
 مشغّل سريع لتطبيقات Android مع آلة حاسبة ومحوّل عملات داخل البحث. هذه **نسخة معدّلة مستقلة** يديرها [SaeedAB22](https://github.com/SaeedAB22)، مبنية على [QuickLaunch للمطوّر AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). ليست إصدارًا رسميًا من المطوّر الأصلي ولا ندّعي اعتماده أو رعايته لها.
 
-**[تنزيل QuickLaunch.apk — الإصدار 1.0.2 المستقر](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.0.2/QuickLaunch.apk)** · [الإصدارات والمصدر الكامل](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
+**[تنزيل QuickLaunch.apk — الإصدار 1.1.0 المستقر](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.1.0/QuickLaunch.apk)** · [الإصدارات والمصدر الكامل](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
 
 | البيان | القيمة |
 | --- | --- |
-| الإصدار | 1.0.2 Stable — versionCode 10 |
+| الإصدار | 1.1.0 Stable — versionCode 11 |
 | النظام | Android 8.0 فأحدث، API 26؛ يستهدف API 36 |
 | الحزمة | `com.saeed.quicklaunch` |
-| حجم APK | 158,226 بايت |
+| حجم APK | 174,778 بايت |
 | الترخيص | GPL-3.0 — [النص الكامل](LICENSE) |
 
 ## المزايا
@@ -37,7 +37,7 @@
 بصمة APK بصيغة SHA-256:
 
 ```text
-5454ea78b12b7939a7fa02478ea4ab41823e50258d855d844ecb03b9a717b943
+eaf1cacc9860614d551d74c15c9f5f0ddae5368acbb16a6b0a0dbd148b179843
 ```
 
 بصمة شهادة التوقيع:
