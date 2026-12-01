@@ -18,8 +18,8 @@
 # Play Console service account (never commit)
 /play/
 
-# Local release staging (APK copies, tweet drafts)
-/release/
+# Public release verification policy is intentionally versioned.
+!/distribution/QuickLaunch.apk
 
 # Kotlin daemon session files
 .kotlin/
