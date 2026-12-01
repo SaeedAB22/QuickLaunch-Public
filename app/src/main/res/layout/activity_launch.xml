@@ -98,11 +98,6 @@
                 android:visibility="gone" />
 
             <include
-                android:id="@+id/shortcut_hint"
-                layout="@layout/row_setup"
-                android:visibility="gone" />
-
-            <include
                 android:id="@+id/usage_hint"
                 layout="@layout/row_setup"
                 android:visibility="gone" />

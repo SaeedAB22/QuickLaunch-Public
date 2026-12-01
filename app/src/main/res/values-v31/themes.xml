@@ -1,25 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.QuickLaunch" parent="android:Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@color/transparent</item>
-        <item name="android:windowIsFloating">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowDisablePreview">true</item>
-        <item name="android:windowAnimationStyle">@style/NoWindowAnim</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:statusBarColor">@color/transparent</item>
-        <item name="android:navigationBarColor">@color/transparent</item>
-        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
-        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
-        <item name="android:colorControlActivated">@color/cursor</item>
-        <item name="android:textColorHighlight">@color/text_highlight</item>
-        <!-- Elevation shadows are faint by default; deepen them so the card visibly floats over the dimmed app. -->
-        <item name="android:ambientShadowAlpha">0.12</item>
-        <item name="android:spotShadowAlpha">0.45</item>
-        <item name="android:windowActivityTransitions">false</item>
-        <item name="android:windowContentTransitions">false</item>
+    <style name="Theme.QuickLaunch" parent="QuickLaunchThemeCutout">
         <item name="android:windowBlurBehindEnabled">true</item>
         <item name="android:windowBlurBehindRadius">24dp</item>
         <item name="android:windowSplashScreenBackground">@color/transparent</item>

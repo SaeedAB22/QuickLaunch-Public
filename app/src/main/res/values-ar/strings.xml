@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuickLaunch</string>
+    <string name="search_hint">ابحث عن التطبيقات</string>
+    <string name="no_results">لا توجد تطبيقات مطابقة</string>
+    <string name="error_not_available">التطبيق غير متاح</string>
+    <string name="error_work_paused">ملف العمل متوقف مؤقتًا</string>
+    <string name="error_no_browser">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
+    <string name="pin">تثبيت</string>
+    <string name="unpin">إلغاء التثبيت</string>
+    <string name="pinned_header">المثبّتة</string>
+    <string name="menu_app_info">معلومات التطبيق</string>
+    <string name="menu_add_home">إضافة إلى الشاشة الرئيسية</string>
+    <string name="menu_add_home_failed">تعذّرت الإضافة إلى الشاشة الرئيسية</string>
+    <string name="link_open">فتح الرابط</string>
+    <string name="key_open">فتح</string>
+    <string name="key_close">إغلاق</string>
+    <string name="key_esc">Esc</string>
+    <string name="key_ctrl_d">Ctrl+D</string>
+    <string name="key_pin">تثبيت</string>
+    <string name="instant_mode_message">يفتح التطبيق بشكل أسرع في الوضع الفوري</string>
+    <string name="instant_mode_action">تشغيل</string>
+    <string name="setup_header">الإعداد</string>
+    <string name="setup_dismiss">إخفاء</string>
+    <string name="setup_usage_title">الترتيب حسب الأكثر استخدامًا</string>
+    <string name="setup_usage_subtitle">اضغط للسماح بالوصول إلى بيانات الاستخدام</string>
+</resources>

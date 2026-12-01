@@ -17,16 +17,41 @@
         android:contentDescription="@null"
         android:scaleType="centerInside" />
 
-    <TextView
-        android:id="@+id/label"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="@color/text_primary"
-        android:textSize="16sp" />
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp" />
+        <TextView
+            android:id="@+id/smart_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/smart_attribution"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/bg_dismiss"
+            android:text="@string/smart_provider"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/badge"
@@ -35,6 +60,20 @@
         android:layout_marginEnd="10dp"
         android:textColor="@color/text_secondary"
         android:textSize="12sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/currency_target"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:paddingHorizontal="8dp"
+        android:gravity="center"
+        android:textDirection="ltr"
+        android:background="@drawable/bg_dismiss"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
         android:visibility="gone" />
 
     <!-- Keycap chip, shown on the selected row only. -->

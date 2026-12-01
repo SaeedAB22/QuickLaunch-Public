@@ -1,81 +1,57 @@
-<div align="center">
+# QuickLaunch — SaeedAB22 Community Edition
 
-# ⚡ Quick Launch
+[العربية](README.ar.md) · **English**
 
-**Type a few letters. Press Enter. The app opens.**
+A fast Android app launcher with an inline calculator and currency converter. This is an **independent modified distribution** maintained by [SaeedAB22](https://github.com/SaeedAB22), based on [QuickLaunch by AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). It is not an official upstream release and is not endorsed by the upstream author.
 
-A Spotlight-style app launcher for Android. Keyboard-first, instant, and out of your way.
+**[Download QuickLaunch.apk — 1.0.2 Stable](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.0.2/QuickLaunch.apk)** · [Releases and complete source](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
 
-[**Download the APK**](https://github.com/AhmedTheGeek/QuickLaunch/releases/latest) · [How it works](docs/TECHNICAL.md) · GPL-3.0
+| Detail | Value |
+| --- | --- |
+| Version | 1.0.2 Stable · versionCode 10 |
+| Android | 8.0+ (API 26); target API 36 |
+| Package | `com.saeed.quicklaunch` |
+| APK size | 158,226 bytes |
+| License | GPL-3.0; see [LICENSE](LICENSE) |
 
-<img src="docs/demo.gif" width="420" alt="On a Galaxy Z Fold: typing x finds X, typing spo finds Spotify, Enter opens it">
+## Features
 
-</div>
+- Search installed launcher apps, pin favorites, and launch with a tap or keyboard.
+- Calculate expressions in search; tap the result to copy it.
+- Convert currencies with Arabic/English queries, a searchable target picker, and remembered recent choices. Saved reference rates work offline after the first successful download.
+- Phone, tablet, foldable, and DeX layouts; background blur on Android 12+.
+- Optional overlay and usage access. No Accessibility service, analytics SDK, advertisements, or account requirement.
 
----
+## Install and update
 
-## Why
+1. Download **QuickLaunch.apk** from this repository's release page and open it with Android's package installer. Allow installation from that source if asked; keep Play Protect enabled.
+2. Open QuickLaunch. Enable **Display over other apps** for the floating panel. Usage access is optional for the most-used list.
+3. Open from the icon, Samsung Side button, One Hand Operation+, or a system shortcut that opens the app. The former built-in global Ctrl+Space service was removed; keyboard navigation still works inside the panel.
 
-Finding an app on Android means scrolling a grid or opening a search that still makes you tap the
-result. Quick Launch treats your phone like a computer: summon it, type two or three letters, press
-Enter. Done. Touch is optional.
+Install over the existing permanently signed `com.saeed.quicklaunch` installation to retain data. This is the same tested APK, without repackaging or certificate changes. Debug and upstream packages have separate identities. [Compatibility details](docs/INSTALLATION.md).
 
-It is not a home screen replacement. It is a small card that appears over whatever you are doing and
-disappears the moment you launch something.
+## Privacy and authenticity
 
-## What you get
+Search, calculations, pins, and preferences remain local. General exchange rates download over HTTPS; the provider receives ordinary connection data, including IP address, but not the search or amount. [Bilingual privacy policy](PRIVACY.md).
 
-- **Instant.** Appears on the very next frame after you trigger it. No animation, no spinner.
-- **Smart matching.** Exact and prefix matches first, then word starts, then initials.
-  `mbs` finds Meta Business Suite, `yt` finds YouTube.
-- **Learns from you.** Apps you launch often rise to the top. Grant *Usage access* and your most used
-  apps are already listed before you type.
-- **Pin your essentials.** Tap the pin on the highlighted row (or press Ctrl+D) and that app sits in
-  a Pinned section at the top, in a fixed order, every time. Ctrl+1 to Ctrl+9 launch a row directly.
-- **Keyboard first.** Ctrl+Space opens it from any app. ↑ ↓ to move, Enter to launch, Esc to close.
-  Tab, Ctrl+N and Ctrl+P work too.
-- **Split screen by drag.** Long-press a result and drag it to open it next to the current app.
-- **Long-press for more.** Hold a result for App info or Add to Home screen.
-- **Copied a link?** It shows up as the first row. Press Enter to open it.
-- **Big screens welcome.** A centered palette on tablets, foldables and DeX. Full width on phones.
-- **Private by design.** No internet permission. No analytics. No ads. About 90 KB.
+APK SHA-256:
 
-## Install
+```text
+5454ea78b12b7939a7fa02478ea4ab41823e50258d855d844ecb03b9a717b943
+```
 
-1. Download the APK from the [latest release](https://github.com/AhmedTheGeek/QuickLaunch/releases/latest)
-   and open it on your phone. Allow installing from your browser when asked.
-2. Open Quick Launch once and tap the **⚡ row** to allow *Display over other apps*. That is what makes
-   it instant.
-3. Optional: tap the **⌨ row** to enable Ctrl+Space, and the **★ row** to show your most used apps.
+Signing certificate SHA-256:
 
-Android 8.0 or newer. The blur behind the card needs Android 12 or newer.
+```text
+20ae22843fa7695375b9d3018e12ece8ce2a6a0bc3babcef0856bae9f2654bf3
+```
 
-## How to trigger it
+## Source and credits
 
-| You have | Do this |
-|---|---|
-| A physical keyboard | Enable the **⌨ Ctrl+Space** shortcut from the card. |
-| A Samsung phone | Good Lock → **One Hand Operation+** → any gesture → *Open app* → Quick Launch. Or Settings → Advanced features → Side button → double press → Quick Launch. |
-| Android 16 with a keyboard | Settings → Physical keyboard → Keyboard shortcuts → assign Meta + a key to Quick Launch. |
-| Anything else | Tap the Quick Launch icon like any app, or put it in your dock. |
+Complete application source and build definitions are in this repository. Each release includes `QuickLaunch-<version>-source.zip`, containing this source and pinned dependency source archives/POMs. [Build your own copy](docs/BUILDING.md) with your own signing key.
 
-> **Ctrl+Space greyed out with "Restricted setting"?** Android 13+ asks you to allow it once for
-> apps installed outside a store: Settings → Apps → Quick Launch → ⋮ → *Allow restricted settings*.
+Original code and icon: AhmedTheGeek and contributors. Modifications and distribution: SaeedAB22. [Attribution and branding](NOTICE.md) · [Dated modification notices](MODIFICATIONS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). Upstream Git history is retained; private development history and notes are excluded.
 
-## Good to know
+[Release notes](CHANGELOG.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Future releases](docs/RELEASING.md) · [Issues](https://github.com/SaeedAB22/QuickLaunch-Public/issues)
 
-- Opening Quick Launch over a playing video app sends that app into picture-in-picture, the same as
-  any launcher-style app does. The Ctrl+Space shortcut avoids it.
-- Over Settings and some secure screens Android hides overlays, so the card appears with the normal
-  app animation there instead of instantly.
-- No internet permission, no analytics, nothing leaves the device.
-  [Privacy policy](https://ahmedthegeek.github.io/QuickLaunch/privacy-policy.html).
-
-## For the curious
-
-Architecture, the measurements behind "instant", and how to build it:
-**[docs/TECHNICAL.md](docs/TECHNICAL.md)**.
-
-## License
-
-GPL-3.0. See [LICENSE](LICENSE).
+Provided without warranty under GPL-3.0. Currency rates are indicative reference data, not transaction quotes.

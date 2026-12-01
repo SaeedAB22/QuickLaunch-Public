@@ -1,0 +1,5 @@
+<resources>
+    <item name="currency_picker" type="id" />
+    <item name="currency_picker_search" type="id" />
+    <item name="currency_picker_list" type="id" />
+</resources>

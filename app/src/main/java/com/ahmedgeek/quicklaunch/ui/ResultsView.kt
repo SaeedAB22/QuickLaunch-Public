@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.ahmedgeek.quicklaunch.R
 import com.ahmedgeek.quicklaunch.index.AppEntry
 import com.ahmedgeek.quicklaunch.search.Ranker
+import com.ahmedgeek.quicklaunch.smart.SmartResult
 
 /**
  * Fixed pool of pre-inflated rows. No adapter, no recycling, no animations: results are capped at
@@ -40,6 +41,8 @@ class ResultsView @JvmOverloads constructor(
 
     var iconLoader: IconLoader? = null
     var onRowClick: ((AppEntry) -> Unit)? = null
+    internal var onTargetClick: ((String) -> Unit)? = null
+    internal var onSmartClick: ((String) -> Unit)? = null
     var onLinkClick: ((String) -> Unit)? = null
     /** Long press fired, finger still down: show the row's context menu. */
     var onRowLongPress: ((AppEntry, View) -> Unit)? = null
@@ -68,7 +71,9 @@ class ResultsView @JvmOverloads constructor(
             v.setOnClickListener {
                 row.entry?.let { e -> onRowClick?.invoke(e) }
                 row.link?.let { url -> onLinkClick?.invoke(url) }
+                row.smart?.copy?.let { value -> onSmartClick?.invoke(value) }
             }
+            row.target.setOnClickListener { row.smart?.targetCode?.let { onTargetClick?.invoke(it) } }
             installLongPress(v, row)
             // While clickable, the pin owns its touches, so a long press on it never arms the row.
             // It must not be long-clickable on its own: that would make the hidden pin eat taps too.
@@ -128,12 +133,14 @@ class ResultsView @JvmOverloads constructor(
      * @param pinned how many leading [results] form the pinned section; 0 hides the section
      * @param selected index over the combined list (link row first when present)
      */
-    fun bind(link: String?, results: List<AppEntry>, pinned: Int, selected: Int, onIcon: (String, Bitmap) -> Unit) {
+    internal fun bind(link: String?, smart: SmartResult?, results: List<AppEntry>, pinned: Int, selected: Int, onIcon: (String, Bitmap) -> Unit) {
         val loader = iconLoader
-        val offset = if (link != null) 1 else 0
+        val offset = if (link != null || smart != null) 1 else 0
         // Rows are reused by position: clear the old highlight before it lands on a different app.
         if (selectedIndex in rows.indices) rows[selectedIndex].setSelected(false)
-        if (link != null) {
+        if (smart != null) {
+            rows[0].bindSmart(smart)
+        } else if (link != null) {
             val key = ResultRow.linkKey(link)
             val cached = loader?.peek(key)
             rows[0].bindLink(link, cached)
@@ -151,7 +158,7 @@ class ResultsView @JvmOverloads constructor(
                 row.hide()
             }
         }
-        if (link == null) rows[Ranker.MAX_RESULTS].hide()
+        if (offset == 0) rows[Ranker.MAX_RESULTS].hide()
         boundCount = offset + count
         placeSection(offset, minOf(pinned, count), count)
         selectedIndex = -1

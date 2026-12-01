@@ -1,22 +1,111 @@
-name: Build
+name: Verify and publish
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_tag:
+        description: 'Release tag to verify and publish (blank = checks only)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quicklaunch-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan complete public history and working tree
+        run: bash scripts/scan-secrets.sh
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
-          name: app-release-unsigned-key
-          path: app/build/outputs/apk/release/app-release.apk
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Test, lint, and build corresponding source
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --no-daemon
+      - name: Audit development APK permissions
+        run: scripts/audit-apk.sh app/build/outputs/apk/release/app-release.apk
+      - name: Verify build inputs
+        run: sha256sum -c release/source-files.sha256
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_tag != ''
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.publish_tag }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release intent and stage existing signed APK
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$RELEASE_TAG" == "v$(python3 -c 'import json; print(json.load(open("release/release.json"))["version"])')" ]]
+          mkdir staging
+          cp distribution/QuickLaunch.apk staging/QuickLaunch.apk
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platform-tools build-tools;35.0.0'
+      - name: Verify existing permanent signer and exact APK
+        run: python3 scripts/verify-release.py staging/QuickLaunch.apk | tee staging/verification.json
+      - name: Package complete source and public verification files
+        run: |
+          set -euo pipefail
+          version="${RELEASE_TAG#v}"
+          python3 scripts/package-source.py "staging/QuickLaunch-$version-source.zip"
+          cp release/signing-certificate.sha256 staging/QuickLaunch.apk.certificate.sha256
+          cp LICENSE NOTICE.md THIRD_PARTY_NOTICES.md staging/
+          cd staging
+          sha256sum QuickLaunch.apk > QuickLaunch.apk.sha256
+          sha256sum "QuickLaunch-$version-source.zip" > "QuickLaunch-$version-source.zip.sha256"
+      - name: Publish verified draft without signing credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
+            [[ "$(git rev-parse "$RELEASE_TAG^{commit}")" == "$GITHUB_SHA" ]]
+          else
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh release view "$RELEASE_TAG" --json isDraft >/tmp/release-state.json 2>/dev/null; then
+            python3 -c 'import json; assert json.load(open("/tmp/release-state.json"))["isDraft"], "Refusing to replace published assets"'
+          else
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "QuickLaunch $RELEASE_TAG Stable" --notes-file CHANGELOG.md
+          fi
+          gh release upload "$RELEASE_TAG" staging/QuickLaunch.apk staging/verification.json staging/QuickLaunch.apk.sha256 staging/QuickLaunch.apk.certificate.sha256 staging/*source.zip staging/*source.zip.sha256 staging/LICENSE staging/NOTICE.md staging/THIRD_PARTY_NOTICES.md --clobber
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+      - name: Verify anonymous download
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --proto '=https' \
+            "https://github.com/$GH_REPO/releases/download/$RELEASE_TAG/QuickLaunch.apk" -o /tmp/QuickLaunch-public.apk
+          cmp staging/QuickLaunch.apk /tmp/QuickLaunch-public.apk
+          python3 scripts/verify-release.py /tmp/QuickLaunch-public.apk

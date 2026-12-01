@@ -1,8 +1,11 @@
 package com.ahmedgeek.quicklaunch.overlay
 
 import android.content.Context
+import android.util.Log
 import android.view.KeyEvent
 import android.widget.FrameLayout
+
+private const val TAG = "QL"
 
 /** Root of the overlay window: routes keys to the panel and reports focus loss so the overlay can dismiss. */
 class OverlayRootView(context: Context) : FrameLayout(context) {
@@ -20,7 +23,9 @@ class OverlayRootView(context: Context) : FrameLayout(context) {
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (android.util.Log.isLoggable("QL", android.util.Log.DEBUG)) android.util.Log.d("QL", "overlay window focus=$hasWindowFocus")
+        if (Log.isLoggable(TAG, Log.DEBUG)) {
+            Log.d(TAG, "overlay window focus=$hasWindowFocus")
+        }
         if (hasWindowFocus) {
             hadFocus = true
             onFocusGained?.invoke()

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smart_calculator">آلة حاسبة</string>
+    <string name="smart_loading">جارٍ تحديث أسعار الصرف…</string>
+    <string name="smart_unavailable">أسعار الصرف غير متاحة</string>
+    <string name="smart_offline_unavailable">دون اتصال · لا توجد أسعار محفوظة</string>
+    <string name="smart_provider">الأسعار من Exchange Rate API</string>
+    <string name="smart_copy">نسخ النتيجة</string>
+    <string name="smart_copied">تم نسخ النتيجة</string>
+    <string name="smart_picker_search">ابحث عن عملة</string>
+    <string name="smart_select_target">العملة المستهدفة، %1$s</string>
+    <string name="smart_source_stale">%1$s · أسعار قديمة</string>
+    <string name="smart_target_chip">%1$s ▾</string>
+</resources>

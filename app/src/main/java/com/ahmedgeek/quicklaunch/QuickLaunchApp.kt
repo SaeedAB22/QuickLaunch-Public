@@ -14,6 +14,8 @@ import com.ahmedgeek.quicklaunch.ui.IconLoader
 
 class QuickLaunchApp : Application() {
 
+    internal val rates by lazy { com.ahmedgeek.quicklaunch.smart.RateStore(this) }
+
     lateinit var index: AppIndex
         private set
     lateinit var icons: IconLoader

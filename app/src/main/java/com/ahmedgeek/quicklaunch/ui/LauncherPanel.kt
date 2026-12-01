@@ -1,6 +1,8 @@
 package com.ahmedgeek.quicklaunch.ui
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -30,6 +32,8 @@ import com.ahmedgeek.quicklaunch.index.AppEntry
 import com.ahmedgeek.quicklaunch.launch.LaunchResult
 import com.ahmedgeek.quicklaunch.search.Ranker
 import com.ahmedgeek.quicklaunch.search.TextNormalizer
+import com.ahmedgeek.quicklaunch.smart.SmartResult
+import com.ahmedgeek.quicklaunch.smart.CurrencyPicker
 
 /**
  * The search UI, independent of how it is hosted. [LaunchActivity] hosts it in an activity window
@@ -83,10 +87,6 @@ class LauncherPanel(
         windowRoot.findViewById(R.id.usage_hint),
         R.drawable.ic_star, R.string.setup_usage_title, R.string.setup_usage_subtitle,
     )
-    private val shortcutHint = SetupRow(
-        windowRoot.findViewById(R.id.shortcut_hint),
-        R.drawable.ic_keyboard, R.string.setup_shortcut_title, R.string.setup_shortcut_subtitle,
-    )
     private val prefs = app.getSharedPreferences("ql", android.content.Context.MODE_PRIVATE)
 
     private val results = ArrayList<AppEntry>(Ranker.MAX_RESULTS)
@@ -94,6 +94,22 @@ class LauncherPanel(
     private var link: String? = null
     private var linkChecked = false
     private var query = ""
+    private var smart: SmartResult? = null
+    private var selectedTarget: String? = null
+    private var currencyPicker: CurrencyPicker? = null
+    private val onRatesChanged: () -> Unit = {
+        if (active && input.text.isNotEmpty()) {
+            val previous = smart
+            val oldOffset = leadingRows()
+            updateSmart(input.text.toString())
+            if (previous != smart) {
+                if (selected >= oldOffset) selected += leadingRows() - oldOffset
+                selected = selected.coerceIn(0, maxOf(0, rowCount() - 1))
+                bindResults()
+                updateEmpty()
+            }
+        }
+    }
     /** Index over the combined list: the link row (when shown) is 0, app results follow. */
     private var selected = 0
     private var launched = false
@@ -107,6 +123,8 @@ class LauncherPanel(
         resultsView.iconLoader = icons
         resultsView.onRowClick = { entry -> launch(entry) }
         resultsView.onLinkClick = { url -> openLink(url) }
+        resultsView.onSmartClick = ::copyResult
+        resultsView.onTargetClick = ::showCurrencyPicker
         resultsView.onRowLongPress = { entry, row -> if (!launched && !dragging) rowMenu.show(entry, row) }
         resultsView.onRowDrag = { entry, row -> startDrag(entry, row) }
         rowMenu.canAddToHome = { entry -> app.homeShortcuts.canAdd(entry) }
@@ -157,22 +175,6 @@ class LauncherPanel(
             }
             host.dismiss()
         }
-        shortcutHint.onDismiss = {
-            prefs.edit().putBoolean(PREF_SHORTCUT_HINT_DISMISSED, true).apply()
-            updateUsageHint()
-        }
-        // Play policy: the accessibility disclosure is shown in-app and consented to before the Settings hand-off.
-        shortcutHint.onClick = {
-            try {
-                app.startActivity(
-                    android.content.Intent(app, com.ahmedgeek.quicklaunch.shortcut.ShortcutDisclosureActivity::class.java)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            } catch (e: RuntimeException) {
-                Log.w(QuickLaunchApp.TAG, "disclosure activity start failed", e)
-            }
-            host.dismiss()
-        }
         installInsetsHandling()
         footerKeys.addOnLayoutChangeListener { _, l, _, r, _, ol, _, or_, _ -> if (r - l != or_ - ol) fitFooterKeys() }
     }
@@ -208,16 +210,9 @@ class LauncherPanel(
     private fun updateUsageHint() {
         val show = query.isEmpty() && !prefs.getBoolean(PREF_USAGE_HINT_DISMISSED, false) && !index.usagePermitted()
         val visibility = if (show) View.VISIBLE else View.GONE
-        // Keyboard-first app: offer the Ctrl+Space setup until it is enabled or dismissed, keyboard attached or not.
-        val showShortcut = query.isEmpty() &&
-            !prefs.getBoolean(PREF_SHORTCUT_HINT_DISMISSED, false) &&
-            !com.ahmedgeek.quicklaunch.shortcut.KeyboardShortcutService.isEnabled(app)
-        val shortcutVisibility = if (showShortcut) View.VISIBLE else View.GONE
-        val headerVisibility = if (show || showShortcut) View.VISIBLE else View.GONE
-        if (usageHint.view.visibility != visibility || shortcutHint.view.visibility != shortcutVisibility) {
+        if (usageHint.view.visibility != visibility) {
             usageHint.view.visibility = visibility
-            shortcutHint.view.visibility = shortcutVisibility
-            setupHeader.visibility = headerVisibility
+            setupHeader.visibility = visibility
             ViewCompat.requestApplyInsets(windowRoot)
         }
     }
@@ -266,6 +261,8 @@ class LauncherPanel(
     /** Called every time the panel becomes visible. Renders cached results synchronously. */
     fun onShown() {
         active = true
+        app.rates.listen(onRatesChanged)
+        windowRoot.post { if (active) app.rates.opened() }
         launched = false
         imeWasVisible = false
         link = null
@@ -286,6 +283,8 @@ class LauncherPanel(
 
     fun onHidden() {
         active = false
+        closeCurrencyPicker(restoreFocus = false)
+        app.rates.unlisten(onRatesChanged)
         rowMenu.hide()
         dragging = false
         windowRoot.removeCallbacks(dragWatchdog)
@@ -326,10 +325,12 @@ class LauncherPanel(
         return n
     }
 
-    private fun bindResults() = resultsView.bind(visibleLink(), results, pinnedCount(), selected, iconCallback)
+    private fun bindResults() = resultsView.bind(visibleLink(), smart, results, pinnedCount(), selected, iconCallback)
 
     /** Rows the user can select: the link row plus app results. */
-    private fun rowCount(): Int = (if (visibleLink() != null) 1 else 0) + results.size
+    private fun leadingRows(): Int = if (visibleLink() != null || smart != null) 1 else 0
+
+    private fun rowCount(): Int = leadingRows() + results.size
 
     private fun openLink(url: String) {
         if (launched) return
@@ -370,7 +371,7 @@ class LauncherPanel(
             val imeVisible = ime.bottom > 0
             if (active && !dragging && imeWasVisible && !imeVisible) {
                 imeWasVisible = false
-                host.dismiss()
+                if (currencyPicker != null) closeCurrencyPicker() else host.dismiss()
                 return@setOnApplyWindowInsetsListener insets
             }
             imeWasVisible = imeVisible
@@ -393,7 +394,7 @@ class LauncherPanel(
                 card.layoutParams = lp
             }
 
-            val hintRows = (if (usageHint.view.visibility == View.VISIBLE) 1 else 0) + (if (shortcutHint.view.visibility == View.VISIBLE) 1 else 0)
+            val hintRows = if (usageHint.view.visibility == View.VISIBLE) 1 else 0
             val hintRow = hintRows * rowHeight + (if (hintRows > 0) headerHeight else 0)
             val pinnedSection = if (pinnedCount() > 0) headerHeight + separatorHeight else 0
             val footerSpace = if (footer.visibility == View.VISIBLE) footerHeight else 0
@@ -404,6 +405,12 @@ class LauncherPanel(
             // The Pinned header and hairline scroll with the rows, so they are part of the viewport.
             val inList = if (pinnedCount() > 0) headerHeight + separatorHeight else 0
             resultsScroll.maxHeight = maxOf(rowHeight, available + inList)
+            currencyPicker?.let { picker ->
+                val height = maxOf(rowHeight * 2, minOf(rowHeight * 5, resultsScroll.maxHeight))
+                if (picker.layoutParams.height != height) {
+                    picker.layoutParams = picker.layoutParams.apply { this.height = height }
+                }
+            }
             if (resultsView.maxVisible != maxRows) {
                 resultsView.maxVisible = maxRows
                 bindResults()
@@ -420,9 +427,54 @@ class LauncherPanel(
 
     private fun onQueryChanged(raw: String) {
         rowMenu.hide()
+        selectedTarget = null
         query = TextNormalizer.normalizeQuery(raw)
+        updateSmart(raw)
         selected = 0
         rerank()
+    }
+
+    private fun updateSmart(raw: String) {
+        smart = SmartResult.resolve(raw, windowRoot.context, app.rates, selectedTarget)
+    }
+
+    private fun showCurrencyPicker(current: String) {
+        if (currencyPicker != null) return
+        val rates = app.rates
+        val picker = CurrencyPicker(
+            windowRoot.context, rates.codes, rates.recentCurrencies, current,
+            select = { code ->
+                rates.selectCurrency(code)
+                selectedTarget = code
+                updateSmart(input.text.toString())
+                closeCurrencyPicker()
+                bindResults()
+                updateEmpty()
+            },
+            close = { closeCurrencyPicker() },
+        )
+        currencyPicker = picker
+        val parent = resultsScroll.parent as ViewGroup
+        val rowHeight = res.getDimensionPixelSize(R.dimen.row_height)
+        parent.addView(picker, parent.indexOfChild(resultsScroll),
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, minOf(rowHeight * 5, maxOf(rowHeight * 2, resultsScroll.maxHeight))))
+        resultsScroll.visibility = View.GONE
+        picker.search.requestFocus()
+        if (!imeWasVisible && !KeyboardUtil.hasHardwareKeyboard(res.configuration)) {
+            picker.search.post { if (currencyPicker === picker) KeyboardUtil.showIme(picker.search) }
+        }
+    }
+
+    private fun closeCurrencyPicker(restoreFocus: Boolean = true) {
+        val picker = currencyPicker ?: return
+        currencyPicker = null
+        resultsScroll.visibility = View.VISIBLE
+        if (restoreFocus) input.requestFocus()
+        (picker.parent as ViewGroup).removeView(picker)
+    }
+
+    private fun updateEmpty() {
+        emptyView.visibility = if (results.isEmpty() && smart == null && query.isNotEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun onIndexChanged() {
@@ -443,14 +495,14 @@ class LauncherPanel(
         val followed = if (follow != null) results.indexOf(follow) else -1
         selected = when {
             rows == 0 -> 0
-            followed >= 0 -> (followed + (if (visibleLink() != null) 1 else 0)).coerceAtMost(resultsView.maxVisible - 1)
+            followed >= 0 -> (followed + leadingRows()).coerceAtMost(resultsView.maxVisible - 1)
             keepSelection -> selected.coerceIn(0, rows - 1)
             else -> 0
         }
 
         Trace.beginSection("ql.bind")
         bindResults()
-        emptyView.visibility = if (results.isEmpty() && query.isNotEmpty()) View.VISIBLE else View.GONE
+        updateEmpty()
         updateUsageHint()
         // The pinned section takes header space away from rows; recompute the row budget when it toggles.
         val sectioned = pinnedCount() > 0
@@ -474,8 +526,7 @@ class LauncherPanel(
 
     /** The app entry at a combined-list row index, or null for the link row / out of range. */
     private fun entryAt(row: Int): AppEntry? {
-        val offset = if (visibleLink() != null) 1 else 0
-        return results.getOrNull(row - offset)
+        return results.getOrNull(row - leadingRows())
     }
 
     /**
@@ -497,6 +548,16 @@ class LauncherPanel(
     /** Returns true when the key was consumed. Call from the host's dispatchKeyEvent before super. */
     fun handleKey(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
+        currencyPicker?.let { picker ->
+            return when (event.keyCode) {
+                KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BACK -> { if (down) closeCurrencyPicker(); true }
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                    if (down && event.repeatCount == 0) picker.selectFirst()
+                    true
+                }
+                else -> false
+            }
+        }
         when (event.keyCode) {
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER -> {
                 if (down && event.repeatCount == 0) launchSelected()
@@ -568,7 +629,6 @@ class LauncherPanel(
     private companion object {
         // Stored under the old "tapped" names so users who acted on the previous hints are not asked again.
         const val PREF_USAGE_HINT_DISMISSED = "usage_hint_tapped"
-        const val PREF_SHORTCUT_HINT_DISMISSED = "shortcut_hint_tapped"
     }
 
     private val dragWatchdog = Runnable { endDrag(dropped = false) }
@@ -605,12 +665,24 @@ class LauncherPanel(
     /** Launch whatever sits at a combined-list row index: the link row or an app. Ignores rows not on screen. */
     private fun launchRow(row: Int) {
         if (row < 0 || row >= minOf(rowCount(), resultsView.maxVisible)) return
+        if (row == 0) smart?.let { result ->
+            result.copy?.let(::copyResult)
+            return
+        }
         val url = visibleLink()
         if (url != null && row == 0) {
             openLink(url)
             return
         }
         launch(entryAt(row) ?: return)
+    }
+
+    private fun copyResult(value: String) {
+        app.getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(ClipData.newPlainText(res.getText(R.string.smart_copy), value))
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            Toast.makeText(windowRoot.context, R.string.smart_copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun launch(entry: AppEntry) {

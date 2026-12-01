@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="smart_calculator">Calculator</string>
+    <string name="smart_loading">Refreshing rates…</string>
+    <string name="smart_unavailable">Exchange rates unavailable</string>
+    <string name="smart_offline_unavailable">Offline · No saved rates</string>
+    <string name="smart_provider">Rates By Exchange Rate API</string>
+    <string name="smart_copy">Copy result</string>
+    <string name="smart_copied">Result copied</string>
+    <string name="smart_picker_search">Find a currency</string>
+    <string name="smart_select_target">Target currency, %1$s</string>
+    <string name="smart_source_stale">%1$s · Stale rates</string>
+    <string name="smart_target_chip">%1$s ▾</string>
+</resources>

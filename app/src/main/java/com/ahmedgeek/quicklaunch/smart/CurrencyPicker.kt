@@ -1,0 +1,99 @@
+package com.ahmedgeek.quicklaunch.smart
+
+import android.content.Context
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import com.ahmedgeek.quicklaunch.R
+import java.text.Collator
+import java.util.Locale
+
+internal class CurrencyPicker(
+    context: Context,
+    codes: Set<String>,
+    recents: List<String>,
+    selected: String,
+    private val select: (String) -> Unit,
+    close: () -> Unit,
+) : LinearLayout(context) {
+    private data class CurrencyOption(val code: String, val label: String, val matches: List<String>)
+
+    private val locale = resources.configuration.locales[0]
+    private val collator = Collator.getInstance(locale)
+    private val options = (recents.filter { it in codes } + selected + codes.sortedWith { a, b ->
+        collator.compare(CurrencyQueries.localizedName(a, locale), CurrencyQueries.localizedName(b, locale))
+    }).distinct().map { code ->
+        val label = CurrencyQueries.localizedName(code, locale)
+        CurrencyOption(code, "$code · $label", (CurrencyQueries.searchTerms(code) + label).map(CurrencyQueries::searchKey))
+    }
+    val search = EditText(context).apply {
+        id = R.id.currency_picker_search
+        setSingleLine()
+        setHint(R.string.smart_picker_search)
+        imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        setTextColor(context.getColor(R.color.text_primary))
+        setHintTextColor(context.getColor(R.color.text_secondary))
+    }
+    private val list = ListView(context).apply { id = R.id.currency_picker_list }
+    private val adapter = object : ArrayAdapter<String>(context, android.R.layout.simple_list_item_activated_1) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+            (super.getView(position, convertView, parent) as TextView).apply {
+                setTextColor(context.getColor(R.color.text_primary))
+            }
+    }
+    private var visible = options
+
+    init {
+        id = R.id.currency_picker
+        orientation = VERTICAL
+        val header = LinearLayout(context)
+        header.addView(search, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        header.addView(TextView(context).apply {
+            gravity = android.view.Gravity.CENTER
+            val size = (48 * resources.displayMetrics.density).toInt()
+            minimumWidth = size
+            minimumHeight = size
+            text = "×"
+            contentDescription = context.getString(R.string.key_close)
+            setTextColor(context.getColor(R.color.text_primary))
+            setBackgroundResource(R.drawable.bg_dismiss)
+            setOnClickListener { close() }
+        }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        addView(header)
+        addView(list, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        list.adapter = adapter
+        list.choiceMode = ListView.CHOICE_MODE_SINGLE
+        list.setOnItemClickListener { _, _, position, _ -> select(visible[position].code) }
+        search.setOnEditorActionListener { _, action, _ ->
+            if (action == EditorInfo.IME_ACTION_DONE) { selectFirst(); true } else false
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = filter(s.toString())
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        filter("")
+        list.setItemChecked(visible.indexOfFirst { it.code == selected }, true)
+    }
+
+    fun selectFirst() { visible.getOrNull(list.selectedItemPosition.coerceAtLeast(0))?.let { select(it.code) } }
+
+    private fun filter(raw: String) {
+        val term = CurrencyQueries.searchKey(raw)
+        visible = options.filter { option -> option.matches.any { it.contains(term) } }
+        list.clearChoices()
+        adapter.setNotifyOnChange(false)
+        adapter.clear()
+        adapter.addAll(visible.map { it.label })
+        adapter.notifyDataSetChanged()
+        list.setSelection(0)
+    }
+}

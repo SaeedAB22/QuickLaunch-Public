@@ -22,6 +22,9 @@
     </queries>
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Special permission granted by the user under Settings > Usage access; powers "most used apps". -->
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
@@ -32,6 +35,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.QuickLaunch"
@@ -66,28 +70,10 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|locale|layoutDirection"
             android:theme="@style/Theme.QuickLaunch" />
 
-        <!-- Prominent disclosure shown before the user is sent to enable the accessibility service. -->
-        <activity
-            android:name=".shortcut.ShortcutDisclosureActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity=""
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@style/Theme.QuickLaunch" />
-
-        <!-- Global Ctrl+Space. Key filtering only; subscribes to no accessibility events. -->
         <service
-            android:name=".shortcut.KeyboardShortcutService"
-            android:exported="true"
-            android:label="@string/a11y_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service" />
-        </service>
+            android:name=".smart.RateRefreshJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
     </application>
 </manifest>

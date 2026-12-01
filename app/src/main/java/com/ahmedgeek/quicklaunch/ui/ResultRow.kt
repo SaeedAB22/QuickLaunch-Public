@@ -4,17 +4,23 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.ahmedgeek.quicklaunch.R
 import com.ahmedgeek.quicklaunch.clipboard.LinkDetector
 import com.ahmedgeek.quicklaunch.index.AppEntry
+import com.ahmedgeek.quicklaunch.smart.SmartResult
 
 /** View holder over row_result.xml. Binding does only setText/setImageBitmap; never decodes or draws. */
 class ResultRow(val view: View, private val placeholder: Drawable) {
     private val icon: ImageView = view.findViewById(R.id.icon)
     private val label: TextView = view.findViewById(R.id.label)
+    private val smartDetails: TextView = view.findViewById(R.id.smart_details)
+    val target: TextView = view.findViewById(R.id.currency_target)
+    private val attribution: TextView = view.findViewById(R.id.smart_attribution)
+    private val normalHeight = view.layoutParams.height
     private val badge: TextView = view.findViewById(R.id.badge)
     private val enter: View = view.findViewById(R.id.enter)
     val pin: ImageView = view.findViewById(R.id.pin)
@@ -32,7 +38,15 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
     var link: String? = null
         private set
 
+    internal var smart: SmartResult? = null
+        private set
+
+    init {
+        attribution.setOnClickListener { SmartResult.openAttribution(view.context) }
+    }
+
     fun bind(e: AppEntry, bitmap: Bitmap?) {
+        clearSmart()
         entry = e
         link = null
         view.tag = e.key
@@ -85,6 +99,7 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
      * a tinted link glyph in a placeholder tile; the URL as label, "Open link" as badge.
      */
     fun bindLink(url: String, bitmap: Bitmap?) {
+        clearSmart()
         entry = null
         link = url
         view.tag = linkKey(url)
@@ -110,7 +125,61 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
         }
     }
 
+    internal fun bindSmart(result: SmartResult) {
+        entry = null
+        link = null
+        smart = result
+        view.tag = null
+        if (view.layoutParams.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            view.layoutParams = view.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+        }
+        view.minimumHeight = normalHeight
+        view.isClickable = result.copy != null
+        setGlyphMode(true)
+        icon.setImageResource(if (result.targetCode != null) R.drawable.ic_smart_currency else R.drawable.ic_smart_calculator)
+        icon.alpha = 1f
+        label.text = result.label
+        label.textSize = if (result.targetCode != null && result.copy != null) 21f else 16f
+        target.visibility = if (result.targetCode == null) View.GONE else View.VISIBLE
+        result.targetCode?.let { code ->
+            target.text = view.resources.getString(R.string.smart_target_chip, code)
+            target.contentDescription = view.resources.getString(R.string.smart_select_target, code)
+        }
+        label.textDirection = if (result.copy != null) View.TEXT_DIRECTION_LTR else View.TEXT_DIRECTION_LOCALE
+        label.alpha = 1f
+        label.maxLines = 3
+        badge.visibility = View.GONE
+        smartDetails.text = result.details
+        smartDetails.visibility = View.VISIBLE
+        attribution.visibility = if (result.targetCode != null) View.VISIBLE else View.GONE
+        pin.visibility = View.GONE
+        enter.visibility = if (selected && result.copy != null) View.VISIBLE else View.INVISIBLE
+        view.visibility = View.VISIBLE
+        androidx.core.view.ViewCompat.replaceAccessibilityAction(
+            view, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            if (result.copy != null) view.resources.getText(R.string.smart_copy) else null,
+            if (result.copy != null) androidx.core.view.accessibility.AccessibilityViewCommand { _, _ -> view.performClick() } else null,
+        )
+    }
+
+    private fun clearSmart() {
+        if (smart == null) return
+        smart = null
+        view.layoutParams = view.layoutParams.apply { height = normalHeight }
+        view.minimumHeight = 0
+        view.isClickable = true
+        label.maxLines = 1
+        label.textSize = 16f
+        target.visibility = View.GONE
+        label.textDirection = View.TEXT_DIRECTION_INHERIT
+        smartDetails.visibility = View.GONE
+        attribution.visibility = View.GONE
+        pin.visibility = View.VISIBLE
+        androidx.core.view.ViewCompat.removeAccessibilityAction(view, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK.id)
+    }
+
     fun hide() {
+        clearSmart()
         entry = null
         link = null
         view.tag = null
@@ -124,7 +193,7 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
     fun setSelected(selected: Boolean) {
         this.selected = selected
         view.isSelected = selected
-        enter.visibility = if (selected) View.VISIBLE else View.INVISIBLE
+        enter.visibility = if (selected && (smart == null || smart?.copy != null)) View.VISIBLE else View.INVISIBLE
         applyPin()
     }
 

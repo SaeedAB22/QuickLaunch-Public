@@ -54,7 +54,7 @@ How it works, why it is built the way it is, and how to build it. For the short 
   fallback activity the system pairs the drop with our own window, so the app simply opens full screen.
 - Translucent floating card that follows the system light/dark setting, with blur behind (Android 12+). Full width on phones; on tablets, foldables
   and landscape it is a centered 560dp palette.
-- No settings, no network, no analytics.
+- Search and calculations stay on-device. Reference rates are fetched over HTTPS.
 
 ## Two ways it can appear
 
@@ -66,26 +66,6 @@ How it works, why it is built the way it is, and how to build it. For the short 
 Instant mode also falls back automatically over apps that hide non-system overlays (Settings,
 permission dialogs, some secure screens): if the overlay is not focused within ~0.9 s of drawing,
 it steps aside and the activity host opens instead.
-
-## Ctrl+Space from any app (physical keyboards)
-
-Enable **Quick Launch keyboard shortcut** under Settings → Accessibility → Installed apps. The card
-offers a ⌨ row that first shows a disclosure of what the service does and does not see (Play's
-prominent-disclosure rule for the AccessibilityService API); *Continue* takes you to Settings.
-Ctrl+Space then opens Quick Launch from anywhere, and a second Ctrl+Space closes it.
-
-**If the switch is greyed out with "Restricted setting":** Android 13+ blocks accessibility services
-for apps installed outside an app store until you allow it once. Open Settings → Apps → Quick Launch →
-⋮ (top right) → *Allow restricted settings*, then go back to Accessibility and enable it.
-
-Two more things to know:
-
-- Android normally uses Ctrl+Space to switch keyboard language. While the shortcut is on, Quick Launch
-  takes it instead.
-- This works through an accessibility service because that is the only hook that sees a key before the
-  system does. The service filters exactly one key combination, subscribes to no accessibility events,
-  and cannot read screen content (`canRetrieveWindowContent="false"`). Because it never starts an
-  activity, video apps do not drop into picture-in-picture when you open Quick Launch this way.
 
 ## Triggering it on Samsung
 

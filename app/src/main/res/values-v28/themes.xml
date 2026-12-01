@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="QuickLaunchThemeCutout" parent="QuickLaunchThemeNavigation">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="Theme.QuickLaunch" parent="QuickLaunchThemeCutout" />
+</resources>

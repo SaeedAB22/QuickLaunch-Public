@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="QuickLaunchThemeNavigation" parent="QuickLaunchThemeBase">
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+    </style>
+
+    <style name="Theme.QuickLaunch" parent="QuickLaunchThemeNavigation" />
+</resources>

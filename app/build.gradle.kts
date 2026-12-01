@@ -19,11 +19,12 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.ahmedgeek.quicklaunch"
+        applicationId = "com.saeed.quicklaunch"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.0"
+        versionCode = 10
+        versionName = "1.0.2"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -75,6 +76,9 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.profileinstaller)
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20250517")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }
 
 // Play Console upload. Drop the service-account JSON at play/service-account.json (gitignored) after
