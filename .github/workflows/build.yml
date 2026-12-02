@@ -89,9 +89,16 @@ jobs:
           cd staging
           sha256sum QuickLaunch.apk > QuickLaunch.apk.sha256
           sha256sum "QuickLaunch-$version-source.zip" > "QuickLaunch-$version-source.zip.sha256"
+      - name: Archive and verify public source and release records
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/archive-release.sh staging
       - name: Publish verified draft without signing credentials
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_URL: ${{ steps.archive.outputs.source_url }}
+          RECORDS_URL: ${{ steps.archive.outputs.records_url }}
         run: |
           set -euo pipefail
           if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
@@ -99,13 +106,23 @@ jobs:
           else
             gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$GITHUB_SHA" >/dev/null
           fi
-          if gh release view "$RELEASE_TAG" --json isDraft >/tmp/release-state.json 2>/dev/null; then
-            python3 -c 'import json; assert json.load(open("/tmp/release-state.json"))["isDraft"], "Refusing to replace published assets"'
+          {
+            printf '[Complete corresponding source (ZIP)](%s) · [Checksums, license and attribution](%s)\n\n' "$SOURCE_URL" "$RECORDS_URL"
+            cat CHANGELOG.md
+          } > staging/release-notes.md
+          if gh release view "$RELEASE_TAG" --json isDraft,assets >/tmp/release-state.json 2>/dev/null; then
+            jq -e '.isDraft and all(.assets[]; .name == "QuickLaunch.apk")' /tmp/release-state.json >/dev/null
           else
-            gh release create "$RELEASE_TAG" --draft --verify-tag --title "QuickLaunch $RELEASE_TAG Stable" --notes-file CHANGELOG.md
+            gh release create "$RELEASE_TAG" --draft --verify-tag --title "QuickLaunch $RELEASE_TAG Stable" --notes-file staging/release-notes.md
+            printf '{"assets": []}\n' > /tmp/release-state.json
           fi
-          gh release upload "$RELEASE_TAG" staging/QuickLaunch.apk staging/verification.json staging/QuickLaunch.apk.sha256 staging/QuickLaunch.apk.certificate.sha256 staging/*source.zip staging/*source.zip.sha256 staging/LICENSE staging/NOTICE.md staging/THIRD_PARTY_NOTICES.md --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest
+          if jq -e '.assets | length == 0' /tmp/release-state.json >/dev/null; then
+            gh release upload "$RELEASE_TAG" staging/QuickLaunch.apk
+          else
+            gh release download "$RELEASE_TAG" --pattern QuickLaunch.apk --output staging/previous.apk
+            cmp staging/QuickLaunch.apk staging/previous.apk
+          fi
+          gh release edit "$RELEASE_TAG" --notes-file staging/release-notes.md --draft=false --latest
       - name: Verify anonymous download
         run: |
           set -euo pipefail

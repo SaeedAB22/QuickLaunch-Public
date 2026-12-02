@@ -40,21 +40,11 @@ Install over the existing permanently signed `com.saeed.quicklaunch` installatio
 
 Search, calculations, pins, and preferences remain local. General exchange rates download over HTTPS; the provider receives ordinary connection data, including IP address, while exchange-rate requests exclude search text and amounts. Confirming a Quick Action hands its payload to the selected destination. [Bilingual privacy policy](PRIVACY.md).
 
-APK SHA-256:
-
-```text
-185589371e1acdc226813eefd50595912a5c1228cb82ad901b6d0a2f6cf1003a
-```
-
-Signing certificate SHA-256:
-
-```text
-20ae22843fa7695375b9d3018e12ece8ce2a6a0bc3babcef0856bae9f2654bf3
-```
+[APK and certificate SHA-256, verification report, and license notices](https://github.com/SaeedAB22/QuickLaunch-Public/tree/dd8616e95c9d93f04d56a49bd0a2139e10dd527f/v1.2.0)
 
 ## Source and credits
 
-Complete application source and build definitions are in this repository. Each release includes `QuickLaunch-<version>-source.zip`, containing this source and pinned dependency source archives/POMs. [Build your own copy](docs/BUILDING.md) with your own signing key.
+Complete application source and build definitions are in this repository. The [complete 1.2.0 corresponding source ZIP](https://raw.githubusercontent.com/SaeedAB22/QuickLaunch-Public/dd8616e95c9d93f04d56a49bd0a2139e10dd527f/v1.2.0/QuickLaunch-1.2.0-source.zip) includes build files and pinned dependency source archives and POMs. Release notes link to each version’s source and verification records. [Build your own copy](docs/BUILDING.md) with your own signing key.
 
 Original code and icon: AhmedTheGeek and contributors. Modifications and distribution: SaeedAB22. [Attribution and branding](NOTICE.md) · [Dated modification notices](MODIFICATIONS.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). Upstream Git history is retained; private development history and notes are excluded.
 
