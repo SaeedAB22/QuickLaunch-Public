@@ -4,6 +4,10 @@
 
 مشغّل سريع لتطبيقات Android مع آلة حاسبة ومحوّل عملات داخل البحث. هذه **نسخة معدّلة مستقلة** يديرها [SaeedAB22](https://github.com/SaeedAB22)، مبنية على [QuickLaunch للمطوّر AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). ليست إصدارًا رسميًا من المطوّر الأصلي ولا ندّعي اعتماده أو رعايته لها.
 
+[**شاهد عرضًا توضيحيًا للميزات · ٥٠ ثانية**](https://github.com/SaeedAB22/QuickLaunch-Public/blob/main/docs/media/QuickLaunch-1.2.0-demo.mp4)
+
+[![عرض توضيحي لميزات QuickLaunch 1.2.0](docs/media/QuickLaunch-1.2.0-demo-preview.png)](https://github.com/SaeedAB22/QuickLaunch-Public/blob/main/docs/media/QuickLaunch-1.2.0-demo.mp4)
+
 **[تنزيل QuickLaunch.apk — الإصدار 1.2.0 المستقر](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.2.0/QuickLaunch.apk)** · [الإصدارات والمصدر الكامل](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
 
 | البيان | القيمة |

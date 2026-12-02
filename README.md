@@ -4,6 +4,10 @@
 
 A fast Android app launcher with an inline calculator, currency converter, and offline Smart Tools. This is an **independent modified distribution** maintained by [SaeedAB22](https://github.com/SaeedAB22), based on [QuickLaunch by AhmedTheGeek](https://github.com/AhmedTheGeek/QuickLaunch). It is not an official upstream release and is not endorsed by the upstream author.
 
+[**Watch the illustrative feature demonstration · 50 seconds**](https://github.com/SaeedAB22/QuickLaunch-Public/blob/main/docs/media/QuickLaunch-1.2.0-demo.mp4)
+
+[![QuickLaunch 1.2.0 illustrative feature demonstration](docs/media/QuickLaunch-1.2.0-demo-preview.png)](https://github.com/SaeedAB22/QuickLaunch-Public/blob/main/docs/media/QuickLaunch-1.2.0-demo.mp4)
+
 **[Download QuickLaunch.apk — 1.2.0 Stable](https://github.com/SaeedAB22/QuickLaunch-Public/releases/download/v1.2.0/QuickLaunch.apk)** · [Releases and complete source](https://github.com/SaeedAB22/QuickLaunch-Public/releases/latest)
 
 | Detail | Value |
