@@ -79,24 +79,21 @@ class RankerTest {
         assertTrue(r.isEmpty())
     }
 
-    @Test fun emptyQueryFrecencyThenAlphabetical() {
+    @Test fun emptyQueryIgnoresLaunchHistory() {
         val r = rank("", app("Zebra", launches = 3), app("Alpha"), app("Beta", launches = 1))
-        assertEquals(listOf("Zebra", "Beta", "Alpha"), r)
+        assertTrue(r.isEmpty())
     }
 
-    @Test fun deviceUsageOrdersEmptyQuery() {
-        val chrome = app("Chrome").also { it.usage = 1f }
-        val maps = app("Maps").also { it.usage = 0.4f }
-        val r = rank("", app("Alpha"), maps, chrome)
-        assertEquals(listOf("Chrome", "Maps", "Alpha"), r)
+    @Test fun deviceUsageBoostsMatchingAppsWithinTier() {
+        val heavy = app("App C").also { it.usage = 1f }
+        val moderate = app("App B").also { it.usage = 0.4f }
+        assertEquals(listOf("App C", "App B", "App A"), rank("app", app("App A"), moderate, heavy))
     }
 
     @Test fun ownLaunchesOutrankHeavyDeviceUsageAfterAFew() {
-        val heavy = app("Heavy").also { it.usage = 1f }          // ~2.5 launches worth
-        val mine = app("Mine", launches = 3)
-        assertEquals("Mine", rank("", heavy, mine).first())
-        val once = app("Once", launches = 1)
-        assertEquals("Heavy", rank("", heavy, once).first())
+        val heavy = app("App A").also { it.usage = 1f }
+        assertEquals("App B", rank("app", heavy, app("App B", launches = 3)).first())
+        assertEquals("App A", rank("app", heavy, app("App B", launches = 1)).first())
     }
 
     @Test fun usageBoostsWithinTierOnly() {
@@ -116,15 +113,14 @@ class RankerTest {
         assertEquals(false, r.size != 2)
     }
 
-    @Test fun pinnedLeadEmptyQueryInPinOrder() {
-        val r = rank("", app("Zed", pin = 1), app("Camera", launches = 50), app("Authenticator", pin = 0), app("Slack"))
-        assertEquals(listOf("Authenticator", "Zed", "Camera", "Slack"), r)
+    @Test fun emptyQueryIgnoresPinnedAndPopularApps() {
+        val rows = rank("", app("Pinned", pin = 0), app("Recent", launches = 50))
+        assertTrue(rows.isEmpty())
     }
 
-    @Test fun pinBeatsHeavyUsageOnEmptyQuery() {
+    @Test fun whitespaceQueryIgnoresPinnedAndPopularApps() {
         val heavy = app("Camera", launches = 5000).also { it.usage = 1f }
-        val r = rank("", heavy, app("Authenticator", pin = 0))
-        assertEquals("Authenticator", r.first())
+        assertTrue(rank("  \t", heavy, app("Authenticator", pin = 0)).isEmpty())
     }
 
     @Test fun pinReordersWithinTierWhenTyping() {

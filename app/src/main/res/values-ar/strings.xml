@@ -8,7 +8,6 @@
     <string name="error_no_browser">لا يوجد تطبيق يمكنه فتح هذا الرابط</string>
     <string name="pin">تثبيت</string>
     <string name="unpin">إلغاء التثبيت</string>
-    <string name="pinned_header">المثبّتة</string>
     <string name="menu_app_info">معلومات التطبيق</string>
     <string name="menu_add_home">إضافة إلى الشاشة الرئيسية</string>
     <string name="menu_add_home_failed">تعذّرت الإضافة إلى الشاشة الرئيسية</string>

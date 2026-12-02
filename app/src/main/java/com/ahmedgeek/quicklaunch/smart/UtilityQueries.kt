@@ -19,8 +19,36 @@ internal object UtilityQueries {
     private val dualHours = Regex("^ساعتين(?=\\s|$)")
     private val tokens = mapOf("m" to "min")
     private val whitespace = Regex("\\s+")
+    private val timerPart = Regex("([0-9]+(?:\\.[0-9]+)?)\\s*([\\p{L}]+)")
+    private val timerMarks = Regex("[\\p{M}ـ]")
 
     fun normalize(raw: String) = normalizeNumbers(raw).trim().replace(whitespace, " ")
+
+    /** Clock intents accept whole seconds in the inclusive range 1–86400. */
+    fun timerSeconds(raw: String): Int? {
+        if (raw.length !in 1..80) return null
+        val normalized = normalize(raw).replace(timerMarks, "")
+        val text = when (normalized) {
+            "ساعتين", "ساعتان" -> "2 h"
+            "ساعتين ونصف", "ساعتان ونصف" -> "2.5 h"
+            else -> normalized
+        }
+        var end = 0
+        var total = BigDecimal.ZERO
+        var previousScale = BigDecimal.valueOf(Long.MAX_VALUE)
+        for (match in timerPart.findAll(text)) {
+            if (text.substring(end, match.range.first).any { !it.isWhitespace() }) return null
+            val (amount, token) = match.destructured
+            val unit = Units.find(tokens[token.lowercase(Locale.ROOT)] ?: token) ?: return null
+            if (unit.code != "h" && unit.code != "min" && unit.code != "s") return null
+            if (unit.scale >= previousScale) return null
+            previousScale = unit.scale
+            total += amount.toBigDecimal().multiply(unit.scale)
+            end = match.range.last + 1
+        }
+        if (end != text.length || total < BigDecimal.ONE || total > BigDecimal.valueOf(86400)) return null
+        return try { total.intValueExact() } catch (_: ArithmeticException) { null }
+    }
 
     fun conversion(raw: String): Conversion? {
         if (raw.length !in 2..160) return null

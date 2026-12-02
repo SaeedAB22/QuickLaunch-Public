@@ -31,15 +31,19 @@ jobs:
       - name: Scan complete public history and working tree
         run: bash scripts/scan-secrets.sh
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_tag == ''
         with:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_tag == ''
         with:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Test, lint, and build corresponding source
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_tag == ''
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease --no-daemon
       - name: Audit development APK permissions
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_tag == ''
         run: scripts/audit-apk.sh app/build/outputs/apk/release/app-release.apk
       - name: Verify build inputs
         run: sha256sum -c release/source-files.sha256

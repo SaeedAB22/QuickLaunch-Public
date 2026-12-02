@@ -1,3 +1,19 @@
+# QuickLaunch 1.2.0 Stable
+
+- **Minimal Search.** The launcher opens to the search field alone. Type to see results, then clear the query to return to the empty field.
+- **Quick Actions.** Open Android settings from English keywords. Use `g`, `yt`, `m`, `gh`, `wa`, `tel`, `mail`, `t`, and `a` to search or hand an action to the relevant app. The English aliases `maps`, `timer`, and `alarm` still work. Actions require confirmation.
+- **Arabic and offline tools.** Arabic app search, interface, payloads and utility inputs remain supported. Selected units and currencies are legible in dark mode.
+- Version code 14. The owner accepted the existing signed APK after testing. It passed 72 unit tests, 14 Android emulator tests, and signed upgrades over 1.1.0 Stable and 1.2.0 RC01.
+
+## العربية
+
+- تبدأ الواجهة بخانة بحث فارغة وتعرض النتائج عند الكتابة.
+- تدعم الإجراءات السريعة أوامر قصيرة للبحث والخرائط والاتصال والبريد والمؤقت والمنبه. يبدأ التنفيذ بعد تأكيد الاختيار.
+- يبقى البحث عن التطبيقات والواجهة ومحتوى الأوامر والأرقام والأدوات بالعربية مدعومًا. أصبح الخيار المحدد في قوائم الوحدات والعملات أوضح في الوضع الداكن.
+- رقم الإصدار 14. وافق المالك على ملف APK الموقّع نفسه بعد الاختبار.
+
+[Command and compatibility guide](docs/TECHNICAL.md#quick-actions)
+
 # QuickLaunch 1.1.0 Stable
 
 QuickLaunch adds offline unit conversion, including engineering and oilfield units, an Arabic and English target picker, duration arithmetic, overnight clock intervals, and local Gregorian date calculations. Search, calculator, currency conversion and existing settings are preserved.

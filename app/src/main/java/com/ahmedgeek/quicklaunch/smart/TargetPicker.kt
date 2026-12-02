@@ -3,6 +3,9 @@ package com.ahmedgeek.quicklaunch.smart
 import android.content.Context
 import android.text.Editable
 import android.text.TextWatcher
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -19,7 +22,7 @@ internal class TargetPicker(
     context: Context,
     codes: Set<String>,
     recents: List<String>,
-    selected: String,
+    private val selected: String,
     private val select: (String) -> Unit,
     close: () -> Unit,
     labelFor: (String, Locale) -> String = CurrencyQueries::localizedName,
@@ -44,12 +47,17 @@ internal class TargetPicker(
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         setTextColor(context.getColor(R.color.text_primary))
         setHintTextColor(context.getColor(R.color.text_secondary))
+        highlightColor = context.getColor(R.color.text_highlight)
     }
-    private val list = ListView(context).apply { id = R.id.currency_picker_list }
-    private val adapter = object : ArrayAdapter<String>(context, android.R.layout.simple_list_item_activated_1) {
+    private val list = ListView(context).apply {
+        id = R.id.currency_picker_list
+        selector = ColorDrawable(Color.TRANSPARENT)
+    }
+    private val adapter = object : ArrayAdapter<String>(context, android.R.layout.simple_list_item_1) {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
             (super.getView(position, convertView, parent) as TextView).apply {
                 setTextColor(context.getColor(R.color.text_primary))
+                setBackgroundResource(R.drawable.bg_picker_option)
             }
     }
     private var visible = options
@@ -74,7 +82,20 @@ internal class TargetPicker(
         addView(list, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         list.adapter = adapter
         list.choiceMode = ListView.CHOICE_MODE_SINGLE
-        list.setOnItemClickListener { _, _, position, _ -> select(visible[position].code) }
+        list.setOnItemClickListener { _, _, position, _ -> visible.getOrNull(position)?.let { select(it.code) } }
+        search.setOnKeyListener { _, code, event ->
+            if (code == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN && visible.isNotEmpty()) {
+                list.requestFocus()
+                list.setSelection(0)
+                true
+            } else false
+        }
+        list.setOnKeyListener { _, code, event ->
+            if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN && list.selectedItemPosition <= 0) {
+                search.requestFocus()
+                true
+            } else false
+        }
         search.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { selectFirst(); true } else false
         }
@@ -84,7 +105,6 @@ internal class TargetPicker(
             override fun afterTextChanged(s: Editable?) {}
         })
         filter("")
-        list.setItemChecked(visible.indexOfFirst { it.code == selected }, true)
     }
 
     fun selectFirst() { visible.getOrNull(list.selectedItemPosition.coerceAtLeast(0))?.let { select(it.code) } }
@@ -97,6 +117,8 @@ internal class TargetPicker(
         adapter.clear()
         adapter.addAll(visible.map { it.label })
         adapter.notifyDataSetChanged()
+        val checked = visible.indexOfFirst { it.code == selected }
+        if (checked >= 0) list.setItemChecked(checked, true)
         list.setSelection(0)
     }
 }

@@ -134,7 +134,7 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
             view.layoutParams = view.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
         }
         view.minimumHeight = normalHeight
-        view.isClickable = result.copy != null
+        view.isClickable = result.canExecute
         setGlyphMode(true)
         icon.setImageResource(result.icon)
         icon.alpha = 1f
@@ -150,10 +150,10 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
         label.maxLines = 3
         badge.visibility = View.GONE
         smartDetails.text = result.details
-        smartDetails.visibility = View.VISIBLE
+        smartDetails.visibility = if (result.details.isEmpty()) View.GONE else View.VISIBLE
         attribution.visibility = if (result.targetCode != null && result.unitDimension == null) View.VISIBLE else View.GONE
         pin.visibility = View.GONE
-        enter.visibility = if (selected && result.copy != null) View.VISIBLE else View.INVISIBLE
+        enter.visibility = if (selected && result.canExecute) View.VISIBLE else View.INVISIBLE
         view.visibility = View.VISIBLE
         androidx.core.view.ViewCompat.replaceAccessibilityAction(
             view, androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
@@ -193,7 +193,7 @@ class ResultRow(val view: View, private val placeholder: Drawable) {
     fun setSelected(selected: Boolean) {
         this.selected = selected
         view.isSelected = selected
-        enter.visibility = if (selected && (smart == null || smart?.copy != null)) View.VISIBLE else View.INVISIBLE
+        enter.visibility = if (selected && smart?.canExecute != false) View.VISIBLE else View.INVISIBLE
         applyPin()
     }
 

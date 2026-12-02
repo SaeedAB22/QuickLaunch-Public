@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_wifi">Wi-Fi settings</string>
+    <string name="action_bluetooth">Bluetooth settings</string>
+    <string name="action_battery">Battery usage</string>
+    <string name="action_battery_saver">Battery Saver settings</string>
+    <string name="action_display">Display settings</string>
+    <string name="action_network">Network and wireless settings</string>
+    <string name="action_vpn">VPN settings</string>
+    <string name="action_storage">Storage settings</string>
+    <string name="action_sound">Sound settings</string>
+    <string name="action_notifications">App notification settings</string>
+    <string name="action_apps">App settings</string>
+    <string name="action_accessibility">Accessibility settings</string>
+    <string name="action_location">Location settings</string>
+    <string name="action_airplane">Airplane mode settings</string>
+    <string name="action_date_time">Date and time settings</string>
+    <string name="action_language">Language settings</string>
+    <string name="action_google">Search on Google</string>
+    <string name="action_youtube">Search on YouTube</string>
+    <string name="action_maps">Search Maps</string>
+    <string name="action_github">Search GitHub</string>
+    <string name="action_whatsapp">Open WhatsApp conversation</string>
+    <string name="action_dial">Open dialer</string>
+    <string name="action_mail">Compose email</string>
+    <string name="action_timer">Start timer</string>
+    <string name="action_alarm">Set alarm</string>
+    <string name="action_unavailable">No available app can open this action</string>
+    <plurals name="action_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="action_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="action_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+</resources>

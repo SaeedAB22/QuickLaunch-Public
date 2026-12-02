@@ -12,8 +12,8 @@ import java.io.File
 import java.io.IOException
 
 /**
- * The user's pinned apps, in the order they were pinned. Pinned apps lead the empty-query list in
- * this fixed order so the first few rows become muscle memory; frecency still fills the rest.
+ * The user's pinned apps, in the order they were pinned. Pins boost matching apps within a
+ * ranking tier during explicit search.
  *
  * Mirrors [FrecencyStore]: the order lives on each [AppEntry.pinOrder] so ranking does no lookups,
  * toggles happen on main and persist on Bg.bg, and the file is a tiny list of entry keys.
@@ -111,7 +111,7 @@ class PinStore(file: File) {
     companion object {
         private const val TAG = "QL"
         private const val MAGIC = 0x514C5031 // "QLP1"
-        /** More pins than rows on screen defeats the purpose; also bounds the file. */
+        /** Bounds the on-disk pin list. */
         const val MAX_PINS = 32
     }
 }

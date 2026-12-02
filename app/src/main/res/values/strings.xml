@@ -10,7 +10,6 @@
     <!-- Pinned apps: toggle on the highlighted row, section header on the empty-query list. -->
     <string name="pin">Pin</string>
     <string name="unpin">Unpin</string>
-    <string name="pinned_header">Pinned</string>
 
     <!-- Row context menu, shown on long press. -->
     <string name="menu_app_info">App info</string>

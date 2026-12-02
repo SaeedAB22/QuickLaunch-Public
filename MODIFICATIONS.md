@@ -45,3 +45,8 @@ Publication retains the existing signed APK and all runtime/build inputs unchang
 ## 2026-12-01 — QuickLaunch 1.1.0
 
 Added offline unit conversions, a bilingual target picker, elapsed-time and duration calculations, and Gregorian calendar queries. The permission set and permanent signing certificate are unchanged.
+
+
+## 2026-12-02 — QuickLaunch 1.2.0
+
+SaeedAB22 added an input-only empty launcher, improved picker contrast, and added English command keywords for Quick Actions with localized results. Short commands require explicit confirmation. App ranking, offline utilities and Arabic content remain available. The release promotes the accepted APK with its existing signature. Upstream credit and GPL-3.0 terms remain with the source.

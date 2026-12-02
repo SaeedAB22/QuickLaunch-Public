@@ -14,7 +14,11 @@ internal data class SmartResult(
     val targetCode: String? = null,
     val unitDimension: Units.Dimension? = null,
     val icon: Int = R.drawable.ic_smart_calculator,
+    val actionIntents: List<Intent> = emptyList(),
+    val appSearchPayload: String? = null,
 ) {
+    val canExecute: Boolean get() = copy != null || actionIntents.isNotEmpty()
+
     companion object {
         private val currencySymbols = "$€£¥₹₩₽₺﷼"
 

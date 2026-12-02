@@ -27,7 +27,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ahmedgeek.quicklaunch.QuickLaunchApp
 import com.ahmedgeek.quicklaunch.R
-import com.ahmedgeek.quicklaunch.clipboard.ClipboardLinkSource
+import com.ahmedgeek.quicklaunch.actions.QuickActions
+import com.ahmedgeek.quicklaunch.clipboard.LinkDetector
 import com.ahmedgeek.quicklaunch.index.AppEntry
 import com.ahmedgeek.quicklaunch.launch.LaunchResult
 import com.ahmedgeek.quicklaunch.search.Ranker
@@ -63,7 +64,6 @@ class LauncherPanel(
     private val index = app.index
     private val icons = app.icons
     private val launcher = app.launcher
-    private val clipboard = app.clipboardLinks
     private val res = windowRoot.resources
 
     private val scrim: View = windowRoot.findViewById(R.id.root)
@@ -72,6 +72,9 @@ class LauncherPanel(
     val input: EditText = windowRoot.findViewById(R.id.input)
     private val resultsView: ResultsView = windowRoot.findViewById(R.id.results)
     private val resultsScroll: ResultsScroll = windowRoot.findViewById(R.id.results_scroll)
+    private val body: View = windowRoot.findViewById(R.id.body)
+    private val divider: View = windowRoot.findViewById(R.id.divider)
+    private val ownName = TextNormalizer.normalize(res.getString(R.string.app_name))
     private val emptyView: TextView = windowRoot.findViewById(R.id.empty)
     private val footer: View = windowRoot.findViewById(R.id.footer)
     private val footerMessage: TextView = windowRoot.findViewById(R.id.hint_bar)
@@ -91,15 +94,16 @@ class LauncherPanel(
     private val prefs = app.getSharedPreferences("ql", android.content.Context.MODE_PRIVATE)
 
     private val results = ArrayList<AppEntry>(Ranker.MAX_RESULTS)
-    /** URL on the clipboard when the panel opened, offered as the first row while the query is empty. */
+    private val actionPayloadMatches = ArrayList<AppEntry>(Ranker.MAX_RESULTS)
+    /** A web address explicitly entered or pasted into search. */
     private var link: String? = null
-    private var linkChecked = false
+    private var hasQuery = false
     private var query = ""
     private var smart: SmartResult? = null
     private var selectedTarget: String? = null
     private var targetPicker: TargetPicker? = null
     private val onRatesChanged: () -> Unit = {
-        if (active && input.text.isNotEmpty()) {
+        if (active && hasQuery && smart?.actionIntents.isNullOrEmpty()) {
             val previous = smart
             val oldOffset = leadingRows()
             updateSmart(input.text.toString())
@@ -116,7 +120,6 @@ class LauncherPanel(
     private var launched = false
     private var active = false
     private var dragging = false
-    private var pinnedSectionShown = false
 
     private val iconCallback: (String, Bitmap) -> Unit = { key, bitmap -> resultsView.onIconLoaded(key, bitmap) }
 
@@ -124,7 +127,7 @@ class LauncherPanel(
         resultsView.iconLoader = icons
         resultsView.onRowClick = { entry -> launch(entry) }
         resultsView.onLinkClick = { url -> openLink(url) }
-        resultsView.onSmartClick = ::copyResult
+        resultsView.onSmartClick = ::executeSmart
         resultsView.onTargetClick = ::showTargetPicker
         resultsView.onRowLongPress = { entry, row -> if (!launched && !dragging) rowMenu.show(entry, row) }
         resultsView.onRowDrag = { entry, row -> startDrag(entry, row) }
@@ -164,6 +167,7 @@ class LauncherPanel(
         usageHint.onDismiss = {
             prefs.edit().putBoolean(PREF_USAGE_HINT_DISMISSED, true).apply()
             updateUsageHint()
+            updateEmpty()
         }
         usageHint.onClick = {
             try {
@@ -209,7 +213,7 @@ class LauncherPanel(
     }
 
     private fun updateUsageHint() {
-        val show = query.isEmpty() && !prefs.getBoolean(PREF_USAGE_HINT_DISMISSED, false) && !index.usagePermitted()
+        val show = isSetupQuery() && !prefs.getBoolean(PREF_USAGE_HINT_DISMISSED, false) && !index.usagePermitted()
         val visibility = if (show) View.VISIBLE else View.GONE
         if (usageHint.view.visibility != visibility) {
             usageHint.view.visibility = visibility
@@ -218,11 +222,17 @@ class LauncherPanel(
         }
     }
 
+    private fun isSetupQuery(): Boolean = query.trimEnd() == ownName || query.trimEnd() in setOf("quick launch", "quicklaunch")
+
     /** Footer keycap hints are only useful with a physical keyboard; the footer hides when it has nothing to say. */
     private fun updateFooter() {
-        val keys = !footerMessageSet && KeyboardUtil.hasHardwareKeyboard(res.configuration)
+        val showAction = hasQuery && isSetupQuery() && footerMessageSet
+        val keys = hasQuery && !showAction && KeyboardUtil.hasHardwareKeyboard(res.configuration)
+        footerMessage.visibility = if (showAction) View.VISIBLE else View.GONE
+        footerAction.visibility = footerMessage.visibility
+        footer.isClickable = showAction
         footerKeys.visibility = if (keys) View.VISIBLE else View.GONE
-        val visibility = if (keys || footerMessageSet) View.VISIBLE else View.GONE
+        val visibility = if (keys || showAction) View.VISIBLE else View.GONE
         if (footer.visibility != visibility) {
             footer.visibility = visibility
             ViewCompat.requestApplyInsets(windowRoot) // the row budget depends on it
@@ -259,20 +269,15 @@ class LauncherPanel(
 
     // ---- Lifecycle -----------------------------------------------------------------------------
 
-    /** Called every time the panel becomes visible. Renders cached results synchronously. */
+    /** Called every time the panel becomes visible. Start with a focused, empty search. */
     fun onShown() {
         active = true
         app.rates.listen(onRatesChanged)
         windowRoot.post { if (active) app.rates.opened() }
         launched = false
         imeWasVisible = false
-        link = null
-        linkChecked = false
         index.listener = { onIndexChanged() }
-        updateFooter()
-        if (input.text.isNotEmpty()) input.setText("") else rerank()
-        // Succeeds only if the window already has focus (a re-show); otherwise onWindowFocusGained retries.
-        refreshLink()
+        if (input.text.isNotEmpty()) input.setText("") else onQueryChanged("")
         input.requestFocus()
         // After the first frame is committed: revalidate the index and warm the icon cache.
         windowRoot.post {
@@ -292,44 +297,10 @@ class LauncherPanel(
         index.listener = null
     }
 
-    /** Android 10+ releases the clipboard only to the focused window; hosts call this when focus arrives. */
-    fun onWindowFocusGained() {
-        if (!active || linkChecked) return
-        refreshLink()
-    }
-
-    // ---- Clipboard link -----------------------------------------------------------------------
-
-    /** Reads the clipboard once per show. A dropped drag or a refocus never re-reads. */
-    private fun refreshLink() {
-        val found = clipboard.currentLink()
-        if (found == null && !windowRoot.hasWindowFocus()) return // not yet allowed to read; try again on focus
-        linkChecked = true
-        if (found == link) return
-        link = found
-        if (Log.isLoggable(QuickLaunchApp.TAG, Log.DEBUG)) Log.d(QuickLaunchApp.TAG, "clipboard link=${found != null}")
-        selected = 0
-        bindResults()
-    }
-
-    /** The link row only competes with the empty-query list; typing means the user wants an app. */
-    private fun visibleLink(): String? = if (query.isEmpty()) link else null
-
-    /**
-     * Pinned apps lead the empty-query list (the ranker puts them first), shown as their own section.
-     * Typed results are one ranked list, so the section is hidden there.
-     */
-    private fun pinnedCount(): Int {
-        if (query.isNotEmpty()) return 0
-        var n = 0
-        while (n < results.size && results[n].pinOrder >= 0) n++
-        return n
-    }
-
-    private fun bindResults() = resultsView.bind(visibleLink(), smart, results, pinnedCount(), selected, iconCallback)
+    private fun bindResults() = resultsView.bind(link, smart, results, selected, iconCallback)
 
     /** Rows the user can select: the link row plus app results. */
-    private fun leadingRows(): Int = if (visibleLink() != null || smart != null) 1 else 0
+    private fun leadingRows(): Int = if (link != null || smart != null) 1 else 0
 
     private fun rowCount(): Int = leadingRows() + results.size
 
@@ -360,7 +331,6 @@ class LauncherPanel(
         val maxWidth = res.getDimensionPixelSize(R.dimen.card_max_width)
         val rowHeight = res.getDimensionPixelSize(R.dimen.row_height)
         val headerHeight = res.getDimensionPixelSize(R.dimen.section_header_height)
-        val separatorHeight = res.getDimensionPixelSize(R.dimen.section_separator_height)
         val fixedChrome = res.getDimensionPixelSize(R.dimen.input_height) + res.getDimensionPixelSize(R.dimen.card_padding) * 2
         // The footer (keycaps with a physical keyboard, or the instant mode offer) only takes room when shown.
         val footerHeight = (rowHeight * 0.85f).toInt()
@@ -397,15 +367,12 @@ class LauncherPanel(
 
             val hintRows = if (usageHint.view.visibility == View.VISIBLE) 1 else 0
             val hintRow = hintRows * rowHeight + (if (hintRows > 0) headerHeight else 0)
-            val pinnedSection = if (pinnedCount() > 0) headerHeight + separatorHeight else 0
             val footerSpace = if (footer.visibility == View.VISIBLE) footerHeight else 0
-            val available = screenHeight - topMargin - bottom - fixedChrome - footerSpace - hintRow - pinnedSection
+            val available = screenHeight - topMargin - bottom - fixedChrome - footerSpace - hintRow
             // Every result is bound and the list scrolls within the space left, so nothing is dropped. The
             // viewport is that exact space: a half-visible last row shows there is more.
             val maxRows = Ranker.MAX_RESULTS
-            // The Pinned header and hairline scroll with the rows, so they are part of the viewport.
-            val inList = if (pinnedCount() > 0) headerHeight + separatorHeight else 0
-            resultsScroll.maxHeight = maxOf(rowHeight, available + inList)
+            resultsScroll.maxHeight = maxOf(rowHeight, available)
             targetPicker?.let { picker ->
                 val height = maxOf(rowHeight * 2, minOf(rowHeight * 5, resultsScroll.maxHeight))
                 if (picker.layoutParams.height != height) {
@@ -429,16 +396,25 @@ class LauncherPanel(
     private fun onQueryChanged(raw: String) {
         rowMenu.hide()
         selectedTarget = null
+        hasQuery = raw.isNotBlank()
         query = TextNormalizer.normalizeQuery(raw)
-        updateSmart(raw)
+        link = if (hasQuery) LinkDetector.detect(raw) else null
+        if (hasQuery) updateSmart(raw) else {
+            smart = null
+            closeTargetPicker()
+        }
+        body.visibility = if (hasQuery) View.VISIBLE else View.GONE
+        divider.visibility = body.visibility
+        updateFooter()
         selected = 0
         rerank()
     }
 
     private fun updateSmart(raw: String) {
-        smart = SmartResult.resolve(raw, windowRoot.context, app.rates, selectedTarget) { dimension ->
-            unitRecents(dimension).firstOrNull()
-        }
+        smart = QuickActions.resolve(windowRoot.context, raw)
+            ?: SmartResult.resolve(raw, windowRoot.context, app.rates, selectedTarget) { dimension ->
+                unitRecents(dimension).firstOrNull()
+            }
     }
 
     private fun unitRecents(dimension: Units.Dimension): List<String> =
@@ -492,7 +468,7 @@ class LauncherPanel(
     }
 
     private fun updateEmpty() {
-        emptyView.visibility = if (results.isEmpty() && smart == null && query.isNotEmpty()) View.VISIBLE else View.GONE
+        emptyView.visibility = if (hasQuery && rowCount() == 0 && usageHint.view.visibility != View.VISIBLE) View.VISIBLE else View.GONE
     }
 
     private fun onIndexChanged() {
@@ -505,8 +481,21 @@ class LauncherPanel(
      */
     private fun rerank(keepSelection: Boolean = false, follow: AppEntry? = null) {
         Trace.beginSection("ql.rank")
-        val entries = index.awaitSnapshot()
-        Ranker.rank(entries, query, System.currentTimeMillis(), results)
+        if (query.isEmpty()) results.clear() else {
+            val entries = index.awaitSnapshot()
+            val now = System.currentTimeMillis()
+            Ranker.rank(entries, query, now, results)
+            val payload = smart?.appSearchPayload
+            if (payload != null && results.size < Ranker.MAX_RESULTS) {
+                // Keep normal matches first, then fill remaining slots with distinct payload matches.
+                Ranker.rank(entries, TextNormalizer.normalizeQuery(payload), now, actionPayloadMatches)
+                for (entry in actionPayloadMatches) {
+                    if (results.none { it.key == entry.key }) results.add(entry)
+                    if (results.size == Ranker.MAX_RESULTS) break
+                }
+                actionPayloadMatches.clear()
+            }
+        }
         Trace.endSection()
 
         val rows = rowCount()
@@ -520,14 +509,8 @@ class LauncherPanel(
 
         Trace.beginSection("ql.bind")
         bindResults()
-        updateEmpty()
         updateUsageHint()
-        // The pinned section takes header space away from rows; recompute the row budget when it toggles.
-        val sectioned = pinnedCount() > 0
-        if (sectioned != pinnedSectionShown) {
-            pinnedSectionShown = sectioned
-            ViewCompat.requestApplyInsets(windowRoot)
-        }
+        updateEmpty()
         Trace.endSection()
     }
 
@@ -684,15 +667,27 @@ class LauncherPanel(
     private fun launchRow(row: Int) {
         if (row < 0 || row >= minOf(rowCount(), resultsView.maxVisible)) return
         if (row == 0) smart?.let { result ->
-            result.copy?.let(::copyResult)
+            executeSmart(result)
             return
         }
-        val url = visibleLink()
+        val url = link
         if (url != null && row == 0) {
             openLink(url)
             return
         }
         launch(entryAt(row) ?: return)
+    }
+
+    private fun executeSmart(result: SmartResult) {
+        result.copy?.let { copyResult(it); return }
+        if (launched || result.actionIntents.isEmpty()) return
+        launched = true
+        if (QuickActions.dispatch(app, result.actionIntents)) {
+            host.dismiss()
+        } else {
+            launched = false
+            Toast.makeText(app, R.string.action_unavailable, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun copyResult(value: String) {

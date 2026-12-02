@@ -10,25 +10,14 @@ How it works, why it is built the way it is, and how to build it. For the short 
   with a boost for apps you launch often (7-day half-life).
   A trailing space marks a complete word (`my ` finds My Tello, not MyDyson), and a query with a
   space never matches fuzzily.
-- **Most used apps before you type.** With *Usage access* granted (tap the ★ row once, or
-  Settings → Apps → Special access → Usage access), the empty list is ordered by device-wide usage
-  over the last 14 days, blended with your Quick Launch history. Your own launches win after a few
-  uses; without the permission the list falls back to Quick Launch history, then alphabetical.
-- **Clipboard link.** If the clipboard holds a URL when the card opens, an "Open link" row sits
-  above the app results while the query is empty; Enter opens it with `ACTION_VIEW`. The row
-  carries the icon of the app that will handle the link (resolved off-main via the `<queries>`
-  entry for BROWSABLE http/https), or a link glyph when no default handler is set. Android 10+
-  releases the clipboard only to the focused window, so the read happens on window focus, and it is
-  done at most once per clip (keyed by the clip timestamp) to keep the Android 12+ "pasted from your
-  clipboard" toast to one per copy. Sensitive clips and clips the system has classified as URL-free
-  are skipped from the description alone, without reading the content.
+- **Input-only start.** An empty or whitespace-only query shows only the search input. The divider, results, setup rows and footer use GONE visibility and consume no space. The ranker clears blank-query results without waiting for the app index. Usage and local launch history still boost matches after typing.
+- **Open an explicit URL.** Type or paste an HTTP(S) URL into search. Enter opens it with ACTION_VIEW. Smart result copy is unchanged. Invocation does not read the clipboard.
+- **Optional access.** Search for QuickLaunch to see the existing usage and overlay setup affordances when available. The access settings also remain available through Android.
 - Enter launches the top or arrow-selected result. Up/Down (also Tab, Ctrl+N/P, Ctrl+J/K) move
   the selection. Ctrl+1..9 launch that row directly. Esc, Back, tapping outside, Home or Recents close it.
 - **Pins.** The highlighted row carries a 48dp pin button at its trailing edge (outline when the
   app can be pinned, filled when it is pinned); Ctrl+D toggles the same row. On touch, type until
-  the app is the top row, then tap the pin. Pinned apps form their own "Pinned" section at the top
-  of the empty-query list, in the order they were pinned, with a hairline before the suggestions;
-  the section exists only while something is pinned. While typing there is one ranked list and a
+  the app is the top row, then tap the pin. While typing there is one ranked list and a
   pin is only a within-tier nudge (`Ranker.PIN_BOOST`), smaller than a heavily used app's frecency
   boost, so match quality still decides. The order is a list of entry keys in `pins.bin`;
   `PinStore.attach` writes each entry's position onto `AppEntry.pinOrder` after every load or
@@ -120,7 +109,7 @@ ui/ResultsView        8 pre-inflated rows plus one link slot, no adapter, no ani
 ui/IconLoader         icons rasterized off-main, memory + disk cache
 index/                AppIndex (enumerate, revalidate, snapshot), IndexStore (binary cache)
 search/               TextNormalizer, Ranker (tiered scorer), FrecencyStore, PinStore
-clipboard/            LinkDetector (pure URL check), ClipboardLinkSource (focus-gated read, per-clip cache)
+clipboard/            LinkDetector (pure URL check for explicitly entered or pasted text)
 launch/AppLauncher    LauncherApps.startMainActivity, handles work profiles
 ```
 
@@ -158,3 +147,13 @@ All unit, duration, and calendar calculations run locally. `Units.kt` is the com
 | Duration | Seconds. Day and week duration conversions mean 24 hours and seven such days. A bare clock interval is wall-clock arithmetic with a next-day interpretation when the end is earlier. A dated civil-day difference uses local calendar dates across DST without treating each day as 24 elapsed hours. |
 
 Calendar calculations use the device time zone and the ISO Gregorian calendar. Shift and difference examples use ISO dates and localized display labels. Ambiguous numeric dates, months and years as fixed durations, and Hijri dates are outside the supported grammar. Explicit unit destinations take precedence over saved defaults. An inline pick updates the open query and stores the choice for subsequent queries.
+
+## Quick Actions
+
+`ActionQuery` matches whole English settings keywords and exact, case-insensitive command tokens followed by whitespace and a valid nonempty payload. A standalone token stays an ordinary query. It preserves web search text and validates structured payloads separately. `QuickActions` supplies localized row content, validates Android settings availability, encodes URIs, and dispatches only after row tap or keyboard confirmation. To add a command, add a token and its typed payload validation, map it to an allowlisted intent and localized label, and test collisions and intent data. Unrecognized or incomplete inputs continue through normal smart utilities, URL detection, and app matching. For open-text commands, the action leads. The existing ranker evaluates the full query first and fills available app slots with distinct payload matches. This second pass applies to Google, YouTube, Maps and GitHub.
+
+- Settings aliases include Wi-Fi, Bluetooth, Battery, Display, Hotspot, VPN, Storage, Sound, Notifications, Apps, Accessibility, Location, Airplane mode, Date and time, and Language in English. Result labels remain localized. The app resolves exported system handlers only. Battery uses the power usage summary or Battery Saver settings when only the latter is available. Hotspot can open the documented Wireless settings destination. Notifications use All App Notifications on supported builds and fall back to App settings if unavailable.
+- The canonical link commands are `g`, `yt`, `m`, `gh`, `wa`, `tel`, and `mail`. `maps` is a compatibility alias for `m`. The parser preserves Unicode in search text. YouTube prefers its app. Maps tries native `geo:` search before HTTPS. WhatsApp tries its standard and Business apps, then the official HTTPS handoff. Saudi local mobile numbers must have 10 digits and begin with `05`. Other WhatsApp numbers require an explicit `+` or `00` international number. Phone formatting is retained for `ACTION_DIAL`. Email accepts one validated mailbox and supplies only an encoded `mailto:` recipient.
+- `t` and its alias `timer` accept hours, minutes and seconds in descending order, whole-second totals from 1 to 86,400, and Arabic dual-hour phrases including `ساعتين ونصف`. `a` and its alias `alarm` accept hours and minutes in 24-hour time or 12-hour time with an explicit period. The normal install-time permission `com.android.alarm.permission.SET_ALARM` supports Android's Clock intents. It does not request exact-alarm privileges. The Clock app may honor the direct-create request or show prefilled UI. QuickLaunch does not retry successfully dispatched Clock intents.
+- Parsing and rendering stay local. Web and app queries, phone numbers and email addresses are handed to the selected destination only after confirmation. No new package-visibility declaration, account access, analytics, background service or runtime dependency is required.
+- The unit and currency pickers share a local theme-aware state drawable. Checked options survive filtering, keyboard selection stays distinct from the checked target, and both normal and activated text use the active QuickLaunch palette.

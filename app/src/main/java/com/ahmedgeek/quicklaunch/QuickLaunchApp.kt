@@ -6,7 +6,6 @@ import android.content.pm.LauncherApps
 import android.os.SystemClock
 import android.os.UserHandle
 import android.util.Log
-import com.ahmedgeek.quicklaunch.clipboard.ClipboardLinkSource
 import com.ahmedgeek.quicklaunch.index.AppIndex
 import com.ahmedgeek.quicklaunch.launch.AppLauncher
 import com.ahmedgeek.quicklaunch.overlay.OverlayController
@@ -25,10 +24,6 @@ class QuickLaunchApp : Application() {
         private set
     lateinit var overlay: OverlayController
         private set
-    /** App-scoped so its per-clip cache outlives the panel, which the overlay rebuilds on every show. */
-    lateinit var clipboardLinks: ClipboardLinkSource
-        private set
-
     override fun onCreate() {
         val t0 = SystemClock.elapsedRealtimeNanos()
         super.onCreate()
@@ -37,7 +32,6 @@ class QuickLaunchApp : Application() {
         launcher = AppLauncher(this, index)
         homeShortcuts = com.ahmedgeek.quicklaunch.launch.HomeShortcuts(this, index)
         overlay = OverlayController(this)
-        clipboardLinks = ClipboardLinkSource(this)
 
         // Cache load runs concurrently with LaunchActivity.onCreate; the activity waits a few ms at most.
         Bg.bg.post { index.loadCache() }

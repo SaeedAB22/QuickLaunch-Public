@@ -16,12 +16,7 @@ object Ranker {
     private const val TIER_SUBSTRING = 2000
     private const val TIER_FUZZY = 1000
 
-    /**
-     * Empty query: pinned apps lead in their pinned order, far above any popularity score.
-     * Typed query: a pin is worth this much within a tier, less than a well-used app's frecency boost
-     * ([Frecency.MAX_BOOST]) and never enough to cross into the next tier.
-     */
-    private const val PINNED_EMPTY_BASE = 1 shl 30
+    /** A pin boosts a matched app within its ranking tier. */
     const val PIN_BOOST = 120
 
     /**
@@ -30,14 +25,14 @@ object Ranker {
      */
     fun rank(entries: List<AppEntry>, query: String, now: Long, out: MutableList<AppEntry>) {
         out.clear()
+        if (query.isBlank()) return
         val topScore = IntArray(MAX_RESULTS)
         val top = arrayOfNulls<AppEntry>(MAX_RESULTS)
         var size = 0
 
-        val empty = query.isEmpty()
         for (i in entries.indices) {
             val e = entries[i]
-            val score = if (empty) emptyScore(e, now) else score(e, query, now)
+            val score = score(e, query, now)
             if (score == NO_MATCH) continue
 
             // Insert into the sorted top array (descending), breaking ties deterministically.
@@ -73,12 +68,6 @@ object Ranker {
     private fun popularity(e: AppEntry, now: Long): Float {
         val own = e.frecency?.decayed(now) ?: 0f
         return own + USAGE_WEIGHT * e.usage
-    }
-
-    private fun emptyScore(e: AppEntry, now: Long): Int {
-        if (e.pinOrder >= 0) return PINNED_EMPTY_BASE - e.pinOrder
-        // Scale so used apps sort first; alphabetical among the never-used.
-        return (popularity(e, now) * 1000f).toInt()
     }
 
     /**

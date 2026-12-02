@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
-  "versionCode": 11,
+  "version": "1.2.0",
+  "versionCode": 14,
   "package": "com.saeed.quicklaunch",
   "minSdk": 26,
   "targetSdk": 36,
-  "apkSha256": "eaf1cacc9860614d551d74c15c9f5f0ddae5368acbb16a6b0a0dbd148b179843",
-  "apkBytes": 174778
+  "apkSha256": "185589371e1acdc226813eefd50595912a5c1228cb82ad901b6d0a2f6cf1003a",
+  "apkBytes": 187066
 }

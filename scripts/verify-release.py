@@ -48,6 +48,7 @@ def verify(apk):
     permissions = set(re.findall(r"^uses-permission: name='([^']+)'", badging, re.M))
     allowed = {'android.permission.' + x for x in ['SYSTEM_ALERT_WINDOW', 'INTERNET', 'ACCESS_NETWORK_STATE', 'RECEIVE_BOOT_COMPLETED', 'PACKAGE_USAGE_STATS']}
     allowed.add(policy['package'] + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION')
+    allowed.add('com.android.alarm.permission.SET_ALARM')
     assert permissions == allowed, 'Unexpected permission set'
     manifest = run(aapt, 'dump', 'xmltree', str(apk), 'AndroidManifest.xml')
     assert not re.search(r'BIND_ACCESSIBILITY_SERVICE|android\.accessibilityservice|KeyboardShortcutService|ShortcutDisclosureActivity|android:debuggable.*0xffffffff', manifest, re.I)

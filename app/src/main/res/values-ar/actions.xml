@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_wifi">إعدادات الواي فاي</string>
+    <string name="action_bluetooth">إعدادات البلوتوث</string>
+    <string name="action_battery">استخدام البطارية</string>
+    <string name="action_battery_saver">إعدادات توفير البطارية</string>
+    <string name="action_display">إعدادات الشاشة</string>
+    <string name="action_network">إعدادات الشبكة والاتصالات اللاسلكية</string>
+    <string name="action_vpn">إعدادات الشبكة الخاصة الافتراضية</string>
+    <string name="action_storage">إعدادات التخزين</string>
+    <string name="action_sound">إعدادات الصوت</string>
+    <string name="action_notifications">إعدادات إشعارات التطبيقات</string>
+    <string name="action_apps">إعدادات التطبيقات</string>
+    <string name="action_accessibility">إعدادات إمكانية الوصول</string>
+    <string name="action_location">إعدادات الموقع</string>
+    <string name="action_airplane">إعدادات وضع الطيران</string>
+    <string name="action_date_time">إعدادات التاريخ والوقت</string>
+    <string name="action_language">إعدادات اللغة</string>
+    <string name="action_google">بحث في Google</string>
+    <string name="action_youtube">بحث في YouTube</string>
+    <string name="action_maps">بحث في الخرائط</string>
+    <string name="action_github">بحث في GitHub</string>
+    <string name="action_whatsapp">فتح محادثة واتساب</string>
+    <string name="action_dial">فتح لوحة الاتصال</string>
+    <string name="action_mail">إنشاء رسالة بريد إلكتروني</string>
+    <string name="action_timer">بدء مؤقت</string>
+    <string name="action_alarm">ضبط منبه</string>
+    <string name="action_unavailable">لا يوجد تطبيق متاح لفتح هذا الإجراء</string>
+    <plurals name="action_hours">
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
+    <plurals name="action_minutes">
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <plurals name="action_seconds">
+        <item quantity="zero">%d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">%d ثوانٍ</item>
+        <item quantity="many">%d ثانية</item>
+        <item quantity="other">%d ثانية</item>
+    </plurals>
+</resources>

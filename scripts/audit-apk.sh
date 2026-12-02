@@ -17,9 +17,10 @@ diff -u <(printf '%s\n' \
   android.permission.PACKAGE_USAGE_STATS \
   android.permission.RECEIVE_BOOT_COMPLETED \
   android.permission.SYSTEM_ALERT_WINDOW \
+  com.android.alarm.permission.SET_ALARM \
   com.saeed.quicklaunch.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION) \
   <(sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" "$temp/permissions" | LC_ALL=C sort)
 "$aapt" dump badging "$apk" > "$temp/badging"
-grep -F "package: name='com.saeed.quicklaunch' versionCode='11' versionName='1.1.0'" "$temp/badging"
+grep -F "package: name='com.saeed.quicklaunch' versionCode='14' versionName='1.2.0'" "$temp/badging"
 grep -Fx "sdkVersion:'26'" "$temp/badging"
 grep -Fx "targetSdkVersion:'36'" "$temp/badging"
